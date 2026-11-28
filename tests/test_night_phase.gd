@@ -89,6 +89,17 @@ func _run() -> void:
 	_check(outcome[0] == "finished", "the night ends when the timer runs out")
 	night.queue_free()
 
+	var wood: ItemData = load("res://data/items/wood.tres")
+	var amber: ItemData = load("res://data/items/amber_wood.tres")
+	var fire: Dictionary[ItemData, int] = {wood: 20, amber: 2}
+	night = _night(100.0, 1.0, 60.0, fire)
+	await get_tree().physics_frame
+	_check(is_equal_approx(night.barrier_radius(), 112.0), "two amber woods widen the barrier by 2 tiles")
+	_check(is_equal_approx(night._cooling, 0.5), "twenty wood halve the cooling")
+	night._temperature = 0.0
+	_check(night.barrier_radius() == 0.0, "amber wood's reach goes out with the fire")
+	night.queue_free()
+
 	await _check_no_attack_while_digging()
 
 	if _failures == 0:
@@ -116,9 +127,10 @@ func _check_far_side_walks_around(temperature: float) -> void:
 	night.queue_free()
 
 
-func _night(temperature: float, count_multiplier: float, duration := 60.0) -> NightPhase:
+func _night(temperature: float, count_multiplier: float, duration := 60.0, contributions: Dictionary[ItemData, int] = {}) -> NightPhase:
 	GameState.reset()
 	GameState.fire_temperature = temperature
+	GameState.fire_contributions = contributions
 	var map := (load("res://data/maps/start.tres") as MapData).duplicate() as MapData
 	map.night_enemy_count_multiplier = count_multiplier
 	GameState.map = map
