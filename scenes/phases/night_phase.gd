@@ -69,7 +69,7 @@ func _physics_process(delta: float) -> void:
 	var outside := not is_inside_barrier(player.global_position)
 	_flow_field_left -= delta
 	if outside and _flow_field_left <= 0.0:
-		world.flow_field = world.compute_flow_field(world.cell_at(player.global_position), FLOW_FIELD_RADIUS)
+		world.flow_field = world.compute_flow_field(world.cell_at(player.global_position), FLOW_FIELD_RADIUS, _is_deep_in_barrier)
 		_flow_field_left = FLOW_FIELD_COOLDOWN
 	var radius := barrier_radius()
 	for enemy in enemies():
@@ -129,6 +129,12 @@ func spawn_enemy() -> void:
 		enemy.died.connect(_drop_shard.bind(enemy))
 		world.add_child(enemy)
 		return
+
+
+# Paths go around the barrier instead of through it, or enemies on the far side stick to its edge.
+# The outermost tile stays open so an enemy pushed to the edge is still on the field.
+func _is_deep_in_barrier(cell: Vector2i) -> bool:
+	return world.cell_center(cell).distance_to(_barrier.global_position) < barrier_radius() - GameWorld.TILE_SIZE
 
 
 func _scaled(base: int, per_day: int) -> int:

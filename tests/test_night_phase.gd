@@ -59,6 +59,29 @@ func _run() -> void:
 	_check(outcome[0] == "failed", "reaching 0 HP at night is game over")
 	night.queue_free()
 
+	night = _night(60.0, 1.0)
+	await get_tree().physics_frame
+	for spawned in night.enemies():
+		spawned.free()
+	fire_spot = night.player.global_position
+	night.player.global_position = fire_spot + Vector2(night.barrier_radius() + 20.0, 0.0)
+	var far_side := _enemy(night, fire_spot - Vector2(night.barrier_radius() + 4.0, 0.0))
+	Engine.time_scale = 4.0
+	await get_tree().create_timer(10.0).timeout
+	Engine.time_scale = 1.0
+	_check(far_side.global_position.distance_to(night.player.global_position) < 24.0, "an enemy on the far side walks around the barrier to the player")
+	night.queue_free()
+
+	night = _night(15.0, 1.0)
+	await get_tree().physics_frame
+	for spawned in night.enemies():
+		spawned.free()
+	_enemy(night, night.player.global_position)
+	for i in 10:
+		await get_tree().physics_frame
+	_check(GameState.hp == GameState.max_hp, "an enemy touching a player inside the barrier does no damage")
+	night.queue_free()
+
 	night = _night(100.0, 2.0)
 	await get_tree().physics_frame
 	_check(night.enemies().size() == 6, "the map's count multiplier doubles the starting enemies")
@@ -97,6 +120,16 @@ func _night(temperature: float, count_multiplier: float, duration := 60.0) -> Ni
 	night.night_duration = duration
 	add_child(night)
 	return night
+
+
+func _enemy(night: NightPhase, at: Vector2) -> Enemy:
+	var enemy: Enemy = ENEMY.instantiate()
+	enemy.data = ZOMBIE
+	enemy.target = night.player
+	enemy.world = night.world
+	enemy.global_position = at
+	night.world.add_child(enemy)
+	return enemy
 
 
 func _world(map: MapData) -> GameWorld:

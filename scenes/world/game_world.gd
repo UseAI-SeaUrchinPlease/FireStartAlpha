@@ -77,8 +77,8 @@ func pixel_size() -> Vector2:
 
 ## Breadth-first distances from goal_cell within a square of radius cells, turned into the
 ## next step for each cell. Diagonals are taken only when both side cells are open, so
-## enemies do not snag on corners (PR #11).
-func compute_flow_field(goal_cell: Vector2i, radius: int) -> Dictionary[Vector2i, Vector2i]:
+## enemies do not snag on corners (PR #11). Cells for which is_closed returns true are avoided.
+func compute_flow_field(goal_cell: Vector2i, radius: int, is_closed := Callable()) -> Dictionary[Vector2i, Vector2i]:
 	var distances: Dictionary[Vector2i, int] = {goal_cell: 0}
 	var queue: Array[Vector2i] = [goal_cell]
 	var head := 0
@@ -88,6 +88,8 @@ func compute_flow_field(goal_cell: Vector2i, radius: int) -> Dictionary[Vector2i
 		for dir in FLOW_FIELD_DIRECTIONS:
 			var neighbor := current + dir
 			if distances.has(neighbor) or not contains(neighbor) or get_block(neighbor) != null:
+				continue
+			if is_closed.is_valid() and is_closed.call(neighbor):
 				continue
 			if absi(neighbor.x - goal_cell.x) > radius or absi(neighbor.y - goal_cell.y) > radius:
 				continue
