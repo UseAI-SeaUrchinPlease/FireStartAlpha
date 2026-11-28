@@ -32,6 +32,9 @@ horizontal_alignment = 1
 unique_name_in_owner = true
 one_shot = true
 
+[node name="SpawnTimer" type="Timer" parent="."]
+unique_name_in_owner = true
+
 [node name="HUD" type="CanvasLayer" parent="."]
 
 [node name="TimeLabel" type="Label" parent="HUD"]
@@ -42,6 +45,15 @@ offset_right = 420.0
 offset_bottom = 40.0
 theme_override_font_sizes/font_size = 24
 text = "夜明けまで 60"
+horizontal_alignment = 1
+
+[node name="FireLabel" type="Label" parent="HUD"]
+unique_name_in_owner = true
+offset_left = 220.0
+offset_top = 38.0
+offset_right = 420.0
+offset_bottom = 58.0
+text = "焚火 100°"
 horizontal_alignment = 1
 
 [node name="HPLabel" type="Label" parent="HUD"]

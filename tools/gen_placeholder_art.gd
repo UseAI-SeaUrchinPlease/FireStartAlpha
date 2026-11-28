@@ -17,6 +17,7 @@ const PALETTE: Dictionary[String, Color] = {
 	"a": Color("ffb300"), "A": Color("8d5a00"),
 	"v": Color("e53935"), "V": Color("7f1d1d"),
 	"i": Color("b0bec5"), "I": Color("455a64"),
+	"j": Color("9575cd"), "J": Color("311b92"),
 }
 
 const GRASS_FLOOR: PackedStringArray = [
@@ -236,7 +237,7 @@ func _init() -> void:
 	var tinder_grass := _square(16, "i", "I")
 	_save_sheet("res://assets/sprites/ground.png", [GRASS_FLOOR, DIRT_FLOOR])
 	_save_sheet("res://assets/sprites/blocks.png", [TREE, ROCK, GRASS_TUFT, WALL, amber_tree, scale_rock, tinder_grass])
-	_save_sheet("res://assets/sprites/items.png", [LOG, DRY_GRASS, FLINT, _square(8, "a", "A"), _square(8, "v", "V"), _square(8, "i", "I")])
+	_save_sheet("res://assets/sprites/items.png", [LOG, DRY_GRASS, FLINT, _square(8, "a", "A"), _square(8, "v", "V"), _square(8, "i", "I"), _square(8, "j", "J")])
 	_save_sheet("res://assets/sprites/player.png", [PLAYER])
 	_save_sheet("res://assets/sprites/zombie.png", [ZOMBIE])
 	_save_sheet("res://assets/sprites/campfire.png", [CAMPFIRE])

@@ -83,6 +83,9 @@ func _update_attack(delta: float) -> void:
 	_attack_cooldown = maxf(_attack_cooldown - delta, 0.0)
 	if _attack_cooldown > 0.0 or not Input.is_action_just_pressed("attack"):
 		return
+	# Digging and attacking share the hands (0046); moving while digging is still allowed.
+	if Input.is_action_pressed("dig"):
+		return
 	_attack_cooldown = ATTACK_COOLDOWN
 	Audio.play(&"attack")
 	for body in _attack_area.get_overlapping_bodies():

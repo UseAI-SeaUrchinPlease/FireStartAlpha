@@ -1,18 +1,43 @@
 class_name NightPhase
 extends GamePhase
 
+const ENEMY_SCENE := preload("res://scenes/enemies/Enemy.tscn")
+const PICKUP_SCENE := preload("res://scenes/world/ItemPickup.tscn")
+const SHARD: ItemData = preload("res://data/items/kin_shard.tres")
 const BARRIER_COLOR := Color(1.0, 0.6, 0.2)
+const RADIUS_PER_DEGREE := 0.8
+const COOLING_PER_SECOND := 1.0
+# Spawn numbers come from PR #11; the map multiplies them (0047).
+const INITIAL_ENEMIES := 3
+const INITIAL_ENEMIES_PER_DAY := 2
+const MAX_ENEMIES := 6
+const MAX_ENEMIES_PER_DAY := 2
+const MAX_ENEMIES_CAP := 20
+const SPAWN_INTERVAL := 12.0
+const SPAWN_INTERVAL_DECAY_PER_DAY := 1.5
+const SPAWN_INTERVAL_MIN := 4.0
+const SPAWN_GAP := 160.0
+const SPAWN_SPREAD := 80.0
+const SPAWN_ATTEMPTS := 20
+const FLOW_FIELD_RADIUS := 32
+const FLOW_FIELD_COOLDOWN := 0.2
 
 @export var night_duration := 60.0
-@export var barrier_radius := 64.0
 
 # Handed over from the day so the night is spent on the same map.
 var world: GameWorld
 var player: Player
 
+var _temperature := 0.0
+var _enemy_types: Array[EnemyData] = []
+var _flow_field_left := 0.0
+var _ended := false
+
 @onready var _barrier: Node2D = %Barrier
 @onready var _night_timer: Timer = %NightTimer
+@onready var _spawn_timer: Timer = %SpawnTimer
 @onready var _time_label: Label = %TimeLabel
+@onready var _fire_label: Label = %FireLabel
 @onready var _hp_label: Label = %HPLabel
 
 
@@ -22,22 +47,117 @@ func _ready() -> void:
 	player.reparent(self)
 	_barrier.global_position = player.global_position
 	_barrier.draw.connect(_draw_barrier)
+	_temperature = GameState.fire_temperature
 
-	_hp_label.text = "HP %d / %d" % [GameState.hp, GameState.max_hp]
+	GameState.hp_changed.connect(_on_hp_changed)
+	_refresh_hp()
+
+	for resource in DataDir.load_all("res://data/enemies"):
+		var enemy_type := resource as EnemyData
+		if enemy_type.min_day <= GameState.day:
+			_enemy_types.append(enemy_type)
+	for i in mini(_scaled(INITIAL_ENEMIES, INITIAL_ENEMIES_PER_DAY), max_enemies()):
+		spawn_enemy()
+	_spawn_timer.timeout.connect(spawn_enemy)
+	_spawn_timer.start(spawn_interval())
+
 	_night_timer.timeout.connect(finish)
 	_night_timer.start(night_duration)
 
 
-func _physics_process(_delta: float) -> void:
-	var offset := player.global_position - _barrier.global_position
-	if offset.length() > barrier_radius:
-		player.global_position = _barrier.global_position + offset.limit_length(barrier_radius)
+func _physics_process(delta: float) -> void:
+	var outside := not is_inside_barrier(player.global_position)
+	_flow_field_left -= delta
+	if outside and _flow_field_left <= 0.0:
+		world.flow_field = world.compute_flow_field(world.cell_at(player.global_position), FLOW_FIELD_RADIUS)
+		_flow_field_left = FLOW_FIELD_COOLDOWN
+	var radius := barrier_radius()
+	for enemy in enemies():
+		enemy.hunting = outside
+		# Enemies cannot enter the barrier (0034); push them back to its edge.
+		var offset := enemy.global_position - _barrier.global_position
+		if radius > 0.0 and offset.length() < radius:
+			enemy.global_position = _barrier.global_position + offset.normalized() * radius
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_temperature = maxf(_temperature - COOLING_PER_SECOND * delta, 0.0)
+	_barrier.queue_redraw()
 	_time_label.text = "夜明けまで %d" % ceili(_night_timer.time_left)
+	_fire_label.text = "焚火 %d°" % ceili(_temperature)
+
+
+func barrier_radius() -> float:
+	return _temperature * RADIUS_PER_DEGREE
+
+
+func is_inside_barrier(point: Vector2) -> bool:
+	return point.distance_to(_barrier.global_position) < barrier_radius()
+
+
+func enemies() -> Array[Enemy]:
+	var result: Array[Enemy] = []
+	for child in world.get_children():
+		if child is Enemy:
+			result.append(child)
+	return result
+
+
+func max_enemies() -> int:
+	return mini(_scaled(MAX_ENEMIES, MAX_ENEMIES_PER_DAY), MAX_ENEMIES_CAP)
+
+
+func spawn_interval() -> float:
+	var interval := SPAWN_INTERVAL - SPAWN_INTERVAL_DECAY_PER_DAY * (GameState.day - 1)
+	return maxf(interval / GameState.map.night_enemy_count_multiplier, SPAWN_INTERVAL_MIN)
+
+
+func spawn_enemy() -> void:
+	if _enemy_types.is_empty() or enemies().size() >= max_enemies():
+		return
+	for attempt in SPAWN_ATTEMPTS:
+		var distance := barrier_radius() + SPAWN_GAP + randf() * SPAWN_SPREAD
+		var cell := world.cell_at(_barrier.global_position + Vector2.from_angle(randf() * TAU) * distance)
+		if not world.contains(cell) or world.get_block(cell) != null:
+			continue
+		var enemy: Enemy = ENEMY_SCENE.instantiate()
+		enemy.data = _enemy_types.pick_random()
+		enemy.target = player
+		enemy.world = world
+		enemy.strength = GameState.map.night_enemy_strength_multiplier
+		enemy.position = world.cell_center(cell)
+		enemy.died.connect(_drop_shard.bind(enemy))
+		world.add_child(enemy)
+		return
+
+
+func _scaled(base: int, per_day: int) -> int:
+	return ceili((base + per_day * (GameState.day - 1)) * GameState.map.night_enemy_count_multiplier)
+
+
+func _drop_shard(enemy: Enemy) -> void:
+	var pickup: ItemPickup = PICKUP_SCENE.instantiate()
+	pickup.item = SHARD
+	pickup.position = enemy.position
+	world.add_child.call_deferred(pickup)
+
+
+func _on_hp_changed() -> void:
+	_refresh_hp()
+	if GameState.hp <= 0 and not _ended:
+		_ended = true
+		_night_timer.stop()
+		_spawn_timer.stop()
+		fail()
+
+
+func _refresh_hp() -> void:
+	_hp_label.text = "HP %d / %d" % [GameState.hp, GameState.max_hp]
 
 
 func _draw_barrier() -> void:
-	_barrier.draw_circle(Vector2.ZERO, barrier_radius, Color(BARRIER_COLOR, 0.15))
-	_barrier.draw_arc(Vector2.ZERO, barrier_radius, 0.0, TAU, 64, BARRIER_COLOR, 1.0)
+	var radius := barrier_radius()
+	if radius <= 0.0:
+		return
+	_barrier.draw_circle(Vector2.ZERO, radius, Color(BARRIER_COLOR, 0.15))
+	_barrier.draw_arc(Vector2.ZERO, radius, 0.0, TAU, 64, BARRIER_COLOR, 1.0)
