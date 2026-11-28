@@ -36,7 +36,7 @@ func _ready() -> void:
 	_title_label.text = "%d日目   着火   足切り %d°" % [GameState.day, GameState.target_temperature()]
 	_back_label.visible = can_cancel
 	if can_cancel:
-		_hint_label.text += "\n戻る を選んで E  昼に戻る"
+		_hint_label.text += "   戻るで E 昼に戻る"
 	_temp_gauge.max_value = GameState.target_temperature()
 	_set_focus(0)
 	_refresh_prediction()

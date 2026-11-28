@@ -75,6 +75,22 @@ func _run() -> void:
 	_check(not cancelled[0], "an ignition forced by sunset cannot go back")
 	phase.queue_free()
 
+	GameState.reset()
+	for id in ["wood", "dry_grass", "amber_wood", "flint", "salamander_scale", "ash_tinder"]:
+		GameState.add_item(load("res://data/items/%s.tres" % id), 2)
+	phase = FIRE_PHASE.instantiate()
+	phase.can_cancel = true
+	add_child(phase)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	# Headless runs use a square window, so compare against the game's design size.
+	var screen := Rect2(0.0, 0.0, ProjectSettings.get_setting("display/window/size/viewport_width"), ProjectSettings.get_setting("display/window/size/viewport_height"))
+	var labels_on_screen := true
+	for path in ["%TitleLabel", "%PredictLabel", "%ResultLabel", "%HintLabel"]:
+		labels_on_screen = labels_on_screen and screen.encloses(phase.get_node(path).get_global_rect())
+	_check(labels_on_screen, "with all six materials the whole ignition screen stays on screen")
+	phase.queue_free()
+
 	if _failures == 0:
 		print("test_fire_phase: OK")
 	get_tree().quit(1 if _failures > 0 else 0)

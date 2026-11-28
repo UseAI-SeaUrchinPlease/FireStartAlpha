@@ -124,6 +124,7 @@ flowchart TD
 | 拡張したいもの | 触る場所 | 備考 |
 |---|---|---|
 | 素材・ブロックの追加 | `data/items/*.tres`, `data/blocks/*.tres` | Resource を1つ足すだけ。コード変更なし |
+| マップの追加・切り替え | `data/maps/*.tres`, `project.godot` の `astol_sphere/current_map` | 足切り温度や魔物の倍率はマップごとの値 |
 | 敵の追加 | `data/enemies/*.tres` + `scenes/enemies/` | 挙動が違う敵はシーンを分ける |
 | 火起こしの深化(湿度、風、レシピ) | `scripts/core/fire_calculator.gd` | 純粋関数なので差し替えやすい |
 | バイオーム・洞窟・天候 | `scripts/core/map_generator.gd` | パラメータ追加かレイヤー追加で対応 |
