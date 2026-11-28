@@ -95,8 +95,7 @@ func ignite() -> void:
 	for item: ItemData in contributions:
 		GameState.remove_item(item, contributions[item])
 	GameState.fire_temperature = temperature
-	GameState.fire_points = FireCalculator.reward_points(temperature, target)
-	_result_label.text = "火がついた！  %d°   +%d ポイント" % [temperature, GameState.fire_points]
+	_result_label.text = "火がついた！  %d°" % temperature
 	_flame.amount = clampi(int(temperature * FLAME_PER_DEGREE), FLAME_MIN, FLAME_MAX)
 	_flame.emitting = true
 	Audio.play(&"fire_success")

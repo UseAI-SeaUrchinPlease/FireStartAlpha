@@ -6,6 +6,6 @@
 script = ExtResource("1_script")
 id = &"tough"
 display_name = "じょうぶな体"
-description = "はじめの最大HP +2"
+description = "はじめの最大HP +20"
 cost = 15
-max_hp_bonus = 2
+max_hp_bonus = 20

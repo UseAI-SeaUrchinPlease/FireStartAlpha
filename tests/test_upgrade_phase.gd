@@ -10,42 +10,76 @@ func _ready() -> void:
 
 
 func _run() -> void:
-	var hp: UpgradeData = load("res://data/upgrades/hp.tres")
-	var attack: UpgradeData = load("res://data/upgrades/attack.tres")
-	var dig: UpgradeData = load("res://data/upgrades/dig.tres")
-	var rest: UpgradeData = load("res://data/upgrades/rest.tres")
+	var pickaxe: UpgradeData = load("res://data/upgrades/pickaxe.tres")
+	var sword: UpgradeData = load("res://data/upgrades/sword.tres")
+	var gauntlet: UpgradeData = load("res://data/upgrades/gauntlet.tres")
+	var boots: UpgradeData = load("res://data/upgrades/boots.tres")
+	var armor: UpgradeData = load("res://data/upgrades/armor.tres")
+	var shard := GameState.SHARD
 
 	GameState.reset()
-	GameState.fire_points = 4
-	_check(GameState.buy_upgrade(hp), "hp upgrade is affordable with 4 points")
-	_check(GameState.fire_points == 2, "buying spends the cost")
-	_check(GameState.max_hp == 12 and GameState.hp == 12, "hp upgrade raises max HP and current HP")
-	_check(not GameState.buy_upgrade(attack), "attack upgrade costs more than the remaining points")
+	_check(GameState.hp == 100 and GameState.max_hp == 100, "a run starts with 100 HP")
+	_check(not GameState.upgrade_equipment(pickaxe), "nothing can be crafted without materials")
+	GameState.add_item(pickaxe.material, 3)
+	_check(GameState.upgrade_equipment(pickaxe), "3 of its material craft the pickaxe")
+	_check(GameState.upgrade_level(pickaxe) == 1 and not GameState.inventory.has(pickaxe.material), "crafting gives level 1 and uses the material")
+	_check(is_equal_approx(GameState.dig_speed_multiplier(), 1.25), "a level 1 pickaxe digs 25% faster")
 
-	GameState.damage(5)
-	_check(GameState.buy_upgrade(rest), "rest is affordable")
-	_check(GameState.hp == 10, "rest heals 3")
-	_check(GameState.buy_upgrade(rest), "rest can be bought again")
-
-	GameState.fire_points = 100
+	GameState.add_item(pickaxe.material, 3)
+	_check(not GameState.upgrade_equipment(pickaxe), "levelling up also needs kin shards")
+	GameState.add_item(shard, 1)
+	_check(GameState.upgrade_cost(pickaxe) == {pickaxe.material: 3, shard: 1}, "level 1 to 2 costs 3 material and 1 shard")
+	_check(GameState.upgrade_equipment(pickaxe) and GameState.upgrade_level(pickaxe) == 2, "material and a shard raise the level")
+	_check(GameState.upgrade_cost(pickaxe) == {pickaxe.material: 6, shard: 2}, "level 2 to 3 costs 6 material and 2 shards")
+	GameState.add_item(pickaxe.material, 100)
+	GameState.add_item(shard, 100)
 	for i in 3:
-		GameState.buy_upgrade(attack)
-	_check(not GameState.buy_upgrade(attack), "attack stops at its max level")
-	_check(GameState.attack_damage() == 4, "three attack levels give 4 damage")
-	GameState.buy_upgrade(dig)
-	_check(is_equal_approx(GameState.dig_speed_multiplier(), 1.25), "one dig level gives a 1.25x multiplier")
+		GameState.upgrade_equipment(pickaxe)
+	_check(GameState.upgrade_level(pickaxe) == 5 and not GameState.can_upgrade(pickaxe), "equipment stops at level 5")
+
+	for upgrade in [sword, gauntlet, boots, armor]:
+		GameState.add_item(upgrade.material, 3)
+		GameState.upgrade_equipment(upgrade)
+	_check(GameState.attack_damage() == 2, "a sword adds 1 attack")
+	_check(is_equal_approx(GameState.attack_cooldown_multiplier(), 0.9), "gauntlets shorten the attack interval by 10%")
+	_check(is_equal_approx(GameState.move_speed_multiplier(), 1.1), "boots add 10% speed")
+	_check(GameState.max_hp == 120 and GameState.hp == 120, "armor adds 20 max HP and heals by as much")
 
 	GameState.reset()
-	GameState.fire_points = 4
-	var phase := UPGRADE_PHASE.instantiate()
+	GameState.add_item(shard, 2)
+	_check(not GameState.heal_with_shard(), "healing is refused at full HP")
+	GameState.damage(30)
+	_check(GameState.heal_with_shard() and GameState.hp == 90, "a shard heals 20")
+	_check(GameState.heal_with_shard() and GameState.hp == 100, "healing stops at max HP")
+	_check(not GameState.inventory.has(shard), "each heal uses a shard")
+
+	GameState.reset()
+	GameState.add_item(sword.material, 3)
+	var phase: UpgradePhase = UPGRADE_PHASE.instantiate()
 	var outcome := [""]
 	phase.finished.connect(func() -> void: outcome[0] = "finished")
 	add_child(phase)
 	await get_tree().process_frame
-	_check(phase.row_count() == 5, "four upgrades plus the next-day row are listed")
-	phase.set_focus(phase.row_count() - 1)
+	_check(phase.row_count() == 4, "the screen shows four buttons")
+	phase.set_focus(UpgradePhase.Choice.ENHANCE)
 	phase.activate_focused()
-	_check(outcome[0] == "finished", "activating the next-day row finishes the phase")
+	_check(phase.screen == UpgradePhase.Screen.ENHANCE and phase.row_count() == 6, "パラメーター強化 lists five pieces of equipment and 戻る")
+	phase.set_focus(1)
+	phase.activate_focused()
+	_check(GameState.upgrade_level(sword) == 0, "unmade equipment cannot be levelled up")
+	phase.set_focus(5)
+	phase.activate_focused()
+	_check(phase.screen == UpgradePhase.Screen.MENU, "戻る goes back to the four buttons")
+	phase.set_focus(UpgradePhase.Choice.CRAFT)
+	phase.activate_focused()
+	phase.set_focus(1)
+	phase.activate_focused()
+	_check(GameState.upgrade_level(sword) == 1, "装備製作 crafts the chosen equipment")
+	phase.set_focus(5)
+	phase.activate_focused()
+	phase.set_focus(UpgradePhase.Choice.NEXT_DAY)
+	phase.activate_focused()
+	_check(outcome[0] == "finished", "夜を明かす finishes the phase")
 	phase.queue_free()
 
 	if _failures == 0:

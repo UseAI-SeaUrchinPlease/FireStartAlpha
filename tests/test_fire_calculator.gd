@@ -23,8 +23,6 @@ func _init() -> void:
 	var full: Dictionary[ItemData, int] = {fuel: 3, tinder: 2, igniter: 1}
 	_check(FireCalculator.temperature(full) == 130.0, "heat is the sum of item heat times count")
 
-	_check(FireCalculator.reward_points(100.0, 100.0) == 1, "meeting the target gives one point")
-	_check(FireCalculator.reward_points(135.0, 100.0) == 4, "every 10 degrees over the target adds a point")
 
 	if _failures == 0:
 		print("test_fire_calculator: OK")
