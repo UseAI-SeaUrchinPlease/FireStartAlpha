@@ -4,9 +4,9 @@ signal inventory_changed
 signal hp_changed
 
 const START_HP := 10
-const BASE_TARGET_TEMPERATURE := 100.0
-const TARGET_TEMPERATURE_PER_DAY := 30.0
 
+## Swap the map in Project Settings > astol_sphere/current_map (0053).
+var map: MapData = load(ProjectSettings.get_setting("astol_sphere/current_map"))
 var day: int = 1
 var hp: int = START_HP
 var max_hp: int = START_HP
@@ -40,7 +40,7 @@ func advance_day() -> void:
 
 
 func target_temperature() -> float:
-	return BASE_TARGET_TEMPERATURE + TARGET_TEMPERATURE_PER_DAY * (day - 1)
+	return map.base_target_temperature + map.target_temperature_per_day * (day - 1)
 
 
 func attack_damage() -> int:

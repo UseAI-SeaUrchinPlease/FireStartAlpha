@@ -14,6 +14,9 @@ const PALETTE: Dictionary[String, Color] = {
 	"h": Color("4e342e"), "s": Color("ffcc80"), "o": Color("ff9800"), "O": Color("e65100"),
 	"p": Color("3f51b5"), "k": Color("212121"),
 	"z": Color("8bc34a"), "Z": Color("558b2f"), "u": Color("6d4c41"), "P": Color("37474f"), "x": Color("b71c1c"),
+	"a": Color("ffb300"), "A": Color("8d5a00"),
+	"v": Color("e53935"), "V": Color("7f1d1d"),
+	"i": Color("b0bec5"), "I": Color("455a64"),
 }
 
 const GRASS_FLOOR: PackedStringArray = [
@@ -227,9 +230,13 @@ const CAMPFIRE: PackedStringArray = [
 
 
 func _init() -> void:
+	# The three upper materials are plain squares until the design team's art arrives (0006, 0052).
+	var amber_tree := _square(16, "a", "A")
+	var scale_rock := _square(16, "v", "V")
+	var tinder_grass := _square(16, "i", "I")
 	_save_sheet("res://assets/sprites/ground.png", [GRASS_FLOOR, DIRT_FLOOR])
-	_save_sheet("res://assets/sprites/blocks.png", [TREE, ROCK, GRASS_TUFT, WALL])
-	_save_sheet("res://assets/sprites/items.png", [LOG, DRY_GRASS, FLINT])
+	_save_sheet("res://assets/sprites/blocks.png", [TREE, ROCK, GRASS_TUFT, WALL, amber_tree, scale_rock, tinder_grass])
+	_save_sheet("res://assets/sprites/items.png", [LOG, DRY_GRASS, FLINT, _square(8, "a", "A"), _square(8, "v", "V"), _square(8, "i", "I")])
 	_save_sheet("res://assets/sprites/player.png", [PLAYER])
 	_save_sheet("res://assets/sprites/zombie.png", [ZOMBIE])
 	_save_sheet("res://assets/sprites/campfire.png", [CAMPFIRE])
@@ -250,3 +257,13 @@ func _save_sheet(path: String, patterns: Array[PackedStringArray]) -> void:
 					image.set_pixel(index * width + x, y, PALETTE[key])
 	image.save_png(path)
 	print("saved ", path)
+
+
+func _square(size: int, fill: String, border: String) -> PackedStringArray:
+	var rows: PackedStringArray = []
+	for y in size:
+		var row := ""
+		for x in size:
+			row += border if x == 0 or y == 0 or x == size - 1 or y == size - 1 else fill
+		rows.append(row)
+	return rows

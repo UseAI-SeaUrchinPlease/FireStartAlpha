@@ -56,6 +56,7 @@ flowchart TD
 ### 昼
 
 - マップを歩き回り、木・岩・草むらを掘って素材を集める。昼には魔物が出ない
+- ときどき色の違うブロック（琥珀の古木・鱗片の岩・灰神楽の草）があり、上位の素材が出る
 - E を押せば、いつでもその場で着火画面を開ける。開いているあいだは日没タイマーが止まる
 - 日没タイマーが 0 になると、その場で着火画面が開く（戻れない）
 - マップは毎日作り直す
@@ -67,7 +68,7 @@ flowchart TD
 - 温度が足切り温度以上のときだけ火をつけられる。火がつくと、その場所に焚火を置いて夜になる（残りの昼は飛ばす）
 - 昼に自分で開いたときは「戻る」で昼に戻れる
 - 日没で開いたときは、持っている素材を全部入れても足切り温度に届かなければゲームオーバー
-- 足切り温度は 100 + 30 ×（日数 − 1）（仮。P3 でマップデータへ移す）
+- 足切り温度はマップデータの「基本値 + 1日あたりの上昇 ×（日数 − 1）」。始まりの地は 100 + 30 ×（日数 − 1）
 
 ### 夜
 
@@ -177,10 +178,11 @@ flowchart TD
 - `EnemyData`: HP、攻撃力、移動速度、出現する最小日数
 - `UpgradeData`: 名前、コスト、効果の種類と量
 - `UnlockData`: 周回アンロック。灰のコストと、開始時に付与する素材や最大HPボーナス
+- `MapData`: マップ（始まりの地など4つ）。名前、足切り温度の基本値と1日あたりの上昇、夜の魔物の数と強さの倍率、雨の降りやすさ、草むらの出やすさ、上位の素材のブロックに置き換わる率。今のマップは `project.godot` の `astol_sphere/current_map` で選ぶ
 
 **マップ**
 
-`TileMapLayer` を2枚使う(`TileMap` は非推奨): `Ground`(床、当たり判定なし)と `Blocks`(木・岩などの障害物、当たり判定あり)。`MapGenerator` はノード非依存の純粋ロジックにして、seed を渡せば同じマップが出るようにする。
+`TileMapLayer` を2枚使う(`TileMap` は非推奨): `Ground`(床、当たり判定なし)と `Blocks`(木・岩などの障害物、当たり判定あり)。`MapGenerator` はノード非依存の純粋ロジックにして、seed と `MapData` を渡せば同じ配置（`MapLayout`）が出るようにする。
 
 **火起こし計算**
 
@@ -206,13 +208,14 @@ res://
 ├── scripts/
 │   ├── autoload/    game_state.gd, phase_manager.gd, event_bus.gd, meta_progress.gd
 │   ├── core/        fire_calculator.gd, map_generator.gd(ノード非依存)
-│   └── data/        item_data.gd, block_data.gd, enemy_data.gd, upgrade_data.gd
+│   └── data/        item_data.gd, block_data.gd, enemy_data.gd, upgrade_data.gd, map_data.gd
 ├── data/
 │   ├── items/
 │   ├── blocks/
 │   ├── enemies/
 │   ├── upgrades/
-│   └── unlocks/
+│   ├── unlocks/
+│   └── maps/
 ├── assets/
 │   ├── sprites/
 │   ├── audio/
