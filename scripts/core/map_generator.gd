@@ -8,6 +8,8 @@ const ROCK_THRESHOLD := 0.4
 const DIRT_FREQUENCY := 0.05
 const DIRT_THRESHOLD := 0.3
 const SPAWN_CLEARANCE := 3
+## Rain keeps this share of the grass tufts that stay plain grass (0041, 0062).
+const RAIN_GRASS_KEEP := 0.5
 const UPPER_BLOCKS: Dictionary[StringName, StringName] = {
 	&"tree": &"amber_tree",
 	&"rock": &"scale_rock",
@@ -15,12 +17,15 @@ const UPPER_BLOCKS: Dictionary[StringName, StringName] = {
 }
 
 
-static func generate(map_seed: int, width: int, height: int, map: MapData) -> MapLayout:
+static func generate(map_seed: int, width: int, height: int, map: MapData, raining := false) -> MapLayout:
 	var forest := _noise(map_seed, FOREST_FREQUENCY)
 	var rocks := _noise(map_seed + 1, ROCK_FREQUENCY)
 	var dirt := _noise(map_seed + 2, DIRT_FREQUENCY)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = map_seed
+	# Separate so rain removes tufts without reshuffling the rest of the map.
+	var rain_rng := RandomNumberGenerator.new()
+	rain_rng.seed = map_seed + 3
 
 	var data := MapLayout.new()
 	data.width = width
@@ -46,6 +51,8 @@ static func generate(map_seed: int, width: int, height: int, map: MapData) -> Ma
 				continue
 			if rng.randf() < map.upper_material_chance:
 				data.cells[cell] = UPPER_BLOCKS.get(data.cells[cell], data.cells[cell])
+			if raining and data.cells[cell] == &"grass" and rain_rng.randf() >= RAIN_GRASS_KEEP:
+				data.cells.erase(cell)
 	return data
 
 

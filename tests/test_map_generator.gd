@@ -57,6 +57,16 @@ func _init() -> void:
 	no_grass.grass_chance = 0.0
 	_check(_count(MapGenerator.generate(42, 48, 32, no_grass), [&"grass"]) == 0, "a grass chance of 0 places no tufts")
 
+	var dry := MapGenerator.generate(42, 48, 32, start)
+	var wet := MapGenerator.generate(42, 48, 32, start, true)
+	var kept := float(_count(wet, [&"grass"])) / _count(dry, [&"grass"])
+	_check(kept > 0.3 and kept < 0.7, "rain removes about half of the plain grass tufts")
+	var rest_same := true
+	for cell: Vector2i in dry.cells:
+		if dry.cells[cell] != &"grass":
+			rest_same = rest_same and wet.cells.get(cell) == dry.cells[cell]
+	_check(rest_same and wet.spawn_cell == dry.spawn_cell, "rain leaves every other block where it was")
+
 	var maps_ok := true
 	for path in MAPS:
 		var map: MapData = load(path)

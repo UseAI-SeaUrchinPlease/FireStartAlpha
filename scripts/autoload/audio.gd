@@ -10,6 +10,8 @@ var _next_player := 0
 
 
 func _ready() -> void:
+	# Sounds started as the options open (and pause the game) still finish.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_streams[&"dig"] = _to_stream(_noise(0.05, 30.0))
 	_streams[&"break"] = _to_stream(_mix(_noise(0.12, 18.0), _sweep(140.0, 60.0, 0.14, 12.0, false)))
 	_streams[&"pickup"] = _to_stream(_notes([660.0, 990.0], 0.06, true))

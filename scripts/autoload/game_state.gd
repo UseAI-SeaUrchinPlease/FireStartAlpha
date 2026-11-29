@@ -16,6 +16,8 @@ var day: int = 1
 var hp: int = START_HP
 var max_hp: int = START_HP
 ## Temperature of tonight's fire; the night shrinks the barrier from it.
+## Rolled at the start of each day from the map; lasts through that night (0041).
+var raining := false
 var fire_temperature := 0.0
 ## What went into tonight's fire; wood and amber wood change the night (0039).
 var fire_contributions: Dictionary[ItemData, int] = {}
@@ -27,6 +29,7 @@ func reset() -> void:
 	day = 1
 	max_hp = START_HP
 	hp = max_hp
+	raining = false
 	fire_temperature = 0.0
 	fire_contributions.clear()
 	inventory.clear()

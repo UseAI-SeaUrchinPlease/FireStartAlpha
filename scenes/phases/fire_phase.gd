@@ -34,6 +34,8 @@ func _ready() -> void:
 		slot.setup(item, GameState.inventory[item])
 		_slots.append(slot)
 	_title_label.text = "%d日目   着火   足切り %d°" % [GameState.day, GameState.target_temperature()]
+	if GameState.raining:
+		_title_label.text += "   雨（温度 ×%.1f、鱗片で ×%.1f）" % [FireCalculator.RAIN_MULTIPLIER, FireCalculator.SHIELDED_RAIN_MULTIPLIER]
 	_back_label.visible = can_cancel
 	if can_cancel:
 		_hint_label.text += "   戻るで E 昼に戻る"
@@ -41,7 +43,7 @@ func _ready() -> void:
 	_set_focus(0)
 	_refresh_prediction()
 	# Every slot starts full, so this is the hottest fire the player can make.
-	if not can_cancel and FireCalculator.temperature(_contributions()) < GameState.target_temperature():
+	if not can_cancel and FireCalculator.temperature(_contributions(), GameState.raining) < GameState.target_temperature():
 		_resolve_failure("全部入れても足りない…")
 
 
@@ -85,7 +87,7 @@ func ignite() -> void:
 	if _resolved:
 		return
 	var contributions := _contributions()
-	var temperature := FireCalculator.temperature(contributions)
+	var temperature := FireCalculator.temperature(contributions, GameState.raining)
 	var target := GameState.target_temperature()
 	if temperature < target:
 		_result_label.text = "足切り温度に届いていない  %d° / %d°" % [temperature, target]
@@ -140,6 +142,6 @@ func _contributions() -> Dictionary[ItemData, int]:
 
 func _refresh_prediction() -> void:
 	_result_label.text = ""
-	var predicted := FireCalculator.temperature(_contributions())
+	var predicted := FireCalculator.temperature(_contributions(), GameState.raining)
 	_predict_label.text = "予想 %d°" % predicted
 	_temp_gauge.value = predicted

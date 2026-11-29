@@ -10,7 +10,9 @@ region = Rect2(32, 0, 8, 8)
 [resource]
 script = ExtResource("1_script")
 id = &"salamander_scale"
+description = "着火具。熱量が大きく、雨でも温度が下がりにくい"
 display_name = "火蜥蜴の鱗片"
 icon = SubResource("AtlasTexture_icon")
 fire_role = 3
 heat = 40.0
+shields_from_rain = true

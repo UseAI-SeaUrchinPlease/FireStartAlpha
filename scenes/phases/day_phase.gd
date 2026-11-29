@@ -17,13 +17,12 @@ var _ended := false
 @onready var player: Player = %Player
 @onready var _daylight: CanvasModulate = %Daylight
 @onready var _day_timer: Timer = %DayTimer
-@onready var _time_label: Label = %TimeLabel
-@onready var _hp_label: Label = %HPLabel
-@onready var _inventory_label: Label = %InventoryLabel
+@onready var _hud: Hud = %Hud
 
 
 func _ready() -> void:
-	var map := MapGenerator.generate(randi(), MAP_WIDTH, MAP_HEIGHT, GameState.map)
+	GameState.raining = randf() < GameState.map.rain_chance
+	var map := MapGenerator.generate(randi(), MAP_WIDTH, MAP_HEIGHT, GameState.map, GameState.raining)
 	world.build(map)
 
 	player.world = world
@@ -34,18 +33,17 @@ func _ready() -> void:
 	player.camera.limit_right = int(bounds.x)
 	player.camera.limit_bottom = int(bounds.y)
 
-	GameState.inventory_changed.connect(_refresh_inventory)
 	GameState.hp_changed.connect(_on_hp_changed)
-	_refresh_inventory()
-	_refresh_hp()
+	_hud.refresh_weather()
+	_hud.set_tasks(PackedStringArray(["素材を集める", "E で着火"]))
 
 	_day_timer.timeout.connect(_on_day_timer_timeout)
 	_day_timer.start(day_duration)
 
 
 func _process(_delta: float) -> void:
-	_time_label.text = "%d" % ceili(_day_timer.time_left)
-	_daylight.color = _daylight_color(1.0 - _day_timer.time_left / day_duration)
+	_hud.set_time("日没まで %d" % ceili(_day_timer.time_left))
+	_daylight.color = Hud.weather_tint(_daylight_color(1.0 - _day_timer.time_left / day_duration))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -69,7 +67,6 @@ func _daylight_color(elapsed: float) -> Color:
 
 
 func _on_hp_changed() -> void:
-	_refresh_hp()
 	if GameState.hp <= 0 and not _ended:
 		_ended = true
 		_day_timer.stop()
@@ -83,13 +80,3 @@ func _on_day_timer_timeout() -> void:
 	Audio.play(&"sunset")
 	finish()
 
-
-func _refresh_hp() -> void:
-	_hp_label.text = "HP %d / %d" % [GameState.hp, GameState.max_hp]
-
-
-func _refresh_inventory() -> void:
-	var lines: PackedStringArray = []
-	for item: ItemData in GameState.inventory:
-		lines.append("%s x%d" % [item.display_name, GameState.inventory[item]])
-	_inventory_label.text = "\n".join(lines)

@@ -37,9 +37,8 @@ var _ended := false
 @onready var _barrier: Node2D = %Barrier
 @onready var _night_timer: Timer = %NightTimer
 @onready var _spawn_timer: Timer = %SpawnTimer
-@onready var _time_label: Label = %TimeLabel
-@onready var _fire_label: Label = %FireLabel
-@onready var _hp_label: Label = %HPLabel
+@onready var _darkness: CanvasModulate = %Darkness
+@onready var _hud: Hud = %Hud
 
 
 func _ready() -> void:
@@ -53,7 +52,8 @@ func _ready() -> void:
 	_barrier_bonus = FireCalculator.barrier_bonus(GameState.fire_contributions)
 
 	GameState.hp_changed.connect(_on_hp_changed)
-	_refresh_hp()
+	_darkness.color = Hud.weather_tint(_darkness.color)
+	_hud.set_tasks(PackedStringArray(["結界の中で夜明けを待つ"]))
 
 	for resource in DataDir.load_all("res://data/enemies"):
 		var enemy_type := resource as EnemyData
@@ -88,8 +88,8 @@ func _physics_process(delta: float) -> void:
 func _process(delta: float) -> void:
 	_temperature = maxf(_temperature - _cooling * delta, 0.0)
 	_barrier.queue_redraw()
-	_time_label.text = "夜明けまで %d" % ceili(_night_timer.time_left)
-	_fire_label.text = "焚火 %d°" % ceili(_temperature)
+	_hud.set_time("夜明けまで %d" % ceili(_night_timer.time_left))
+	_hud.set_detail("焚火 %d°" % ceili(_temperature))
 
 
 ## Amber wood's extra reach goes out with the fire (0061).
@@ -157,16 +157,11 @@ func _drop_shard(enemy: Enemy) -> void:
 
 
 func _on_hp_changed() -> void:
-	_refresh_hp()
 	if GameState.hp <= 0 and not _ended:
 		_ended = true
 		_night_timer.stop()
 		_spawn_timer.stop()
 		fail()
-
-
-func _refresh_hp() -> void:
-	_hp_label.text = "HP %d / %d" % [GameState.hp, GameState.max_hp]
 
 
 func _draw_barrier() -> void:
