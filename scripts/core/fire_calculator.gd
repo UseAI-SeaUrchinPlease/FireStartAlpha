@@ -7,9 +7,28 @@ static func temperature(contributions: Dictionary[ItemData, int]) -> float:
 		return 0.0
 	if not _has_role(contributions, ItemData.FireRole.IGNITER):
 		return 0.0
+	var tinder_multiplier := 1.0
+	for item: ItemData in contributions:
+		if contributions[item] > 0:
+			tinder_multiplier = maxf(tinder_multiplier, item.tinder_heat_multiplier)
 	var total := 0.0
 	for item: ItemData in contributions:
-		total += item.heat * contributions[item]
+		var heat := item.heat * (tinder_multiplier if item.fire_role == ItemData.FireRole.TINDER else 1.0)
+		total += heat * contributions[item]
+	return total
+
+
+static func cooling_slowdown(contributions: Dictionary[ItemData, int]) -> float:
+	var total := 0.0
+	for item: ItemData in contributions:
+		total += item.cooling_slowdown * contributions[item]
+	return total
+
+
+static func barrier_bonus(contributions: Dictionary[ItemData, int]) -> float:
+	var total := 0.0
+	for item: ItemData in contributions:
+		total += item.barrier_bonus * contributions[item]
 	return total
 
 

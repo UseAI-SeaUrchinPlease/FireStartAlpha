@@ -23,6 +23,21 @@ func _init() -> void:
 	var full: Dictionary[ItemData, int] = {fuel: 3, tinder: 2, igniter: 1}
 	_check(FireCalculator.temperature(full) == 130.0, "heat is the sum of item heat times count")
 
+	var ash_tinder := _item(ItemData.FireRole.IGNITER, 5.0)
+	ash_tinder.tinder_heat_multiplier = 2.0
+	var with_ash: Dictionary[ItemData, int] = {fuel: 3, tinder: 2, ash_tinder: 1}
+	_check(FireCalculator.temperature(with_ash) == 135.0, "ash tinder doubles the twigs' heat")
+	var two_ash: Dictionary[ItemData, int] = {fuel: 3, tinder: 2, ash_tinder: 2}
+	_check(FireCalculator.temperature(two_ash) == 140.0, "a second ash tinder does not double again")
+	var ash_only: Dictionary[ItemData, int] = {fuel: 3, ash_tinder: 1}
+	_check(FireCalculator.temperature(ash_only) == 0.0, "ash tinder is not a twig, so a fire still needs one")
+
+	fuel.cooling_slowdown = 0.05
+	var amber := _item(ItemData.FireRole.FUEL, 30.0)
+	amber.barrier_bonus = 16.0
+	var night_fire: Dictionary[ItemData, int] = {fuel: 4, amber: 2, tinder: 1, igniter: 1}
+	_check(is_equal_approx(FireCalculator.cooling_slowdown(night_fire), 0.2), "each wood adds to the cooling slowdown")
+	_check(is_equal_approx(FireCalculator.barrier_bonus(night_fire), 32.0), "each amber wood adds to the barrier")
 
 	if _failures == 0:
 		print("test_fire_calculator: OK")

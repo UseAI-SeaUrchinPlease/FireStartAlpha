@@ -14,3 +14,4 @@ display_name = "灰被りの薪"
 icon = SubResource("AtlasTexture_icon")
 fire_role = 1
 heat = 30.0
+cooling_slowdown = 0.05

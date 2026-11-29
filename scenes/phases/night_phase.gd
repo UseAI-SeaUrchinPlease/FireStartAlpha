@@ -28,6 +28,8 @@ var world: GameWorld
 var player: Player
 
 var _temperature := 0.0
+var _cooling := COOLING_PER_SECOND
+var _barrier_bonus := 0.0
 var _enemy_types: Array[EnemyData] = []
 var _flow_field_left := 0.0
 var _ended := false
@@ -47,6 +49,8 @@ func _ready() -> void:
 	_barrier.global_position = player.global_position
 	_barrier.draw.connect(_draw_barrier)
 	_temperature = GameState.fire_temperature
+	_cooling = COOLING_PER_SECOND / (1.0 + FireCalculator.cooling_slowdown(GameState.fire_contributions))
+	_barrier_bonus = FireCalculator.barrier_bonus(GameState.fire_contributions)
 
 	GameState.hp_changed.connect(_on_hp_changed)
 	_refresh_hp()
@@ -82,14 +86,17 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
-	_temperature = maxf(_temperature - COOLING_PER_SECOND * delta, 0.0)
+	_temperature = maxf(_temperature - _cooling * delta, 0.0)
 	_barrier.queue_redraw()
 	_time_label.text = "夜明けまで %d" % ceili(_night_timer.time_left)
 	_fire_label.text = "焚火 %d°" % ceili(_temperature)
 
 
+## Amber wood's extra reach goes out with the fire (0061).
 func barrier_radius() -> float:
-	return _temperature * RADIUS_PER_DEGREE
+	if _temperature <= 0.0:
+		return 0.0
+	return _temperature * RADIUS_PER_DEGREE + _barrier_bonus
 
 
 func is_inside_barrier(point: Vector2) -> bool:

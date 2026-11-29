@@ -17,6 +17,8 @@ var hp: int = START_HP
 var max_hp: int = START_HP
 ## Temperature of tonight's fire; the night shrinks the barrier from it.
 var fire_temperature := 0.0
+## What went into tonight's fire; wood and amber wood change the night (0039).
+var fire_contributions: Dictionary[ItemData, int] = {}
 var inventory: Dictionary[ItemData, int] = {}
 var upgrades: Dictionary[UpgradeData, int] = {}
 
@@ -26,6 +28,7 @@ func reset() -> void:
 	max_hp = START_HP
 	hp = max_hp
 	fire_temperature = 0.0
+	fire_contributions.clear()
 	inventory.clear()
 	upgrades.clear()
 	inventory_changed.emit()

@@ -14,3 +14,4 @@ display_name = "灰神楽の火口"
 icon = SubResource("AtlasTexture_icon")
 fire_role = 3
 heat = 5.0
+tinder_heat_multiplier = 2.0

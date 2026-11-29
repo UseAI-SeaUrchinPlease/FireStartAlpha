@@ -14,3 +14,4 @@ display_name = "琥珀脂の古木"
 icon = SubResource("AtlasTexture_icon")
 fire_role = 1
 heat = 30.0
+barrier_bonus = 16.0
