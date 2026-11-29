@@ -8,6 +8,7 @@ const PALETTE: Dictionary[String, Color] = {
 	"O": Color("e65100"), "z": Color("8bc34a"), "Z": Color("558b2f"), "a": Color("ffb300"),
 	"A": Color("8d5a00"), "v": Color("e53935"), "V": Color("7f1d1d"), "i": Color("b0bec5"),
 	"I": Color("455a64"), "j": Color("9575cd"), "J": Color("311b92"),
+	"p": Color("4fc3f7"), "P": Color("01579b"),
 }
 
 
@@ -22,7 +23,7 @@ func _init() -> void:
 		_rect(8, 8, "l", "d"), _rect(8, 8, "Q", "q"), _rect(8, 8, "r", "S"),
 		_rect(8, 8, "a", "A"), _rect(8, 8, "v", "V"), _rect(8, 8, "i", "I"), _rect(8, 8, "j", "J"),
 	])
-	_save_sheet("res://assets/sprites/player.png", [_rect(12, 16, "o", "O")])
+	_save_sheet("res://assets/sprites/player.png", [_rect(12, 16, "p", "P")])
 	_save_sheet("res://assets/sprites/zombie.png", [_rect(12, 16, "z", "Z")])
 	_save_sheet("res://assets/sprites/campfire.png", [_rect(32, 32, "o", "O")])
 	quit()
