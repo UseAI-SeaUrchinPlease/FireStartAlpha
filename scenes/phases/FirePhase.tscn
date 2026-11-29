@@ -79,19 +79,15 @@ scale_amount_max = 6.0
 color_ramp = SubResource("Gradient_smoke")
 
 [node name="Layout" type="VBoxContainer" parent="UI/Root"]
-anchors_preset = 8
+anchors_preset = 5
 anchor_left = 0.5
-anchor_top = 0.5
 anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -260.0
-offset_top = -170.0
-offset_right = 260.0
-offset_bottom = 110.0
+offset_left = -270.0
+offset_top = 6.0
+offset_right = 270.0
+offset_bottom = 300.0
 grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/separation = 10
-alignment = 1
+theme_override_constants/separation = 6
 
 [node name="TitleLabel" type="Label" parent="UI/Root/Layout"]
 unique_name_in_owner = true
@@ -103,7 +99,7 @@ unique_name_in_owner = true
 size_flags_horizontal = 4
 theme_override_constants/h_separation = 16
 theme_override_constants/v_separation = 8
-columns = 3
+columns = 4
 
 [node name="BackLabel" type="Label" parent="UI/Root/Layout/Slots"]
 unique_name_in_owner = true
@@ -123,11 +119,11 @@ theme_override_styles/fill = SubResource("StyleBoxFlat_gauge_fill")
 max_value = 100.0
 show_percentage = false
 
-[node name="HintLabel" type="Label" parent="UI/Root/Layout"]
-unique_name_in_owner = true
-text = "← →  えらぶ      ↑ ↓  かずをかえる      E  火をつける"
-horizontal_alignment = 1
-
 [node name="ResultLabel" type="Label" parent="UI/Root/Layout"]
 unique_name_in_owner = true
+horizontal_alignment = 1
+
+[node name="HintLabel" type="Label" parent="UI/Root/Layout"]
+unique_name_in_owner = true
+text = "← → えらぶ   ↑ ↓ かずをかえる   E 火をつける"
 horizontal_alignment = 1

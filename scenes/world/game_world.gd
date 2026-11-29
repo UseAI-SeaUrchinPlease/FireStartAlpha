@@ -8,7 +8,7 @@ const GROUND_ATLAS: Dictionary[StringName, Vector2i] = {
 	&"dirt_floor": Vector2i(1, 0),
 }
 
-var map: MapData
+var map: MapLayout
 
 var _blocks_by_id: Dictionary[StringName, BlockData] = {}
 
@@ -22,7 +22,7 @@ func _ready() -> void:
 		_blocks_by_id[block.id] = block
 
 
-func build(map_data: MapData) -> void:
+func build(map_data: MapLayout) -> void:
 	map = map_data
 	_ground.clear()
 	_blocks.clear()

@@ -23,7 +23,7 @@ var _ended := false
 
 
 func _ready() -> void:
-	var map := MapGenerator.generate(randi(), MAP_WIDTH, MAP_HEIGHT)
+	var map := MapGenerator.generate(randi(), MAP_WIDTH, MAP_HEIGHT, GameState.map)
 	world.build(map)
 
 	player.world = world

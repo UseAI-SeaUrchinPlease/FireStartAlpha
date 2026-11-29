@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MapData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/map_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"wasteland"
+display_name = "荒廃した平原"
+base_target_temperature = 130.0
+target_temperature_per_day = 35.0
+night_enemy_count_multiplier = 1.3
+night_enemy_strength_multiplier = 1.2
+rain_chance = 0.3
+grass_chance = 0.04
+upper_material_chance = 0.05
