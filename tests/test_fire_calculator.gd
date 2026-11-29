@@ -39,6 +39,14 @@ func _init() -> void:
 	_check(is_equal_approx(FireCalculator.cooling_slowdown(night_fire), 0.2), "each wood adds to the cooling slowdown")
 	_check(is_equal_approx(FireCalculator.barrier_bonus(night_fire), 32.0), "each amber wood adds to the barrier")
 
+	var dry: Dictionary[ItemData, int] = {fuel: 3, tinder: 2, igniter: 1}
+	_check(is_equal_approx(FireCalculator.temperature(dry, true), 130.0 * 0.7), "rain lowers the fire to 0.7")
+	var scale := _item(ItemData.FireRole.IGNITER, 40.0)
+	scale.shields_from_rain = true
+	var shielded: Dictionary[ItemData, int] = {fuel: 3, tinder: 2, scale: 1}
+	_check(is_equal_approx(FireCalculator.temperature(shielded, true), 150.0 * 0.9), "a salamander scale softens rain to 0.9")
+	_check(FireCalculator.temperature(shielded) == 150.0, "a scale changes nothing on a dry day")
+
 	if _failures == 0:
 		print("test_fire_calculator: OK")
 	quit(1 if _failures > 0 else 0)

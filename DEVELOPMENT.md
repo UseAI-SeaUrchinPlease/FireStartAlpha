@@ -60,6 +60,8 @@ flowchart TD
 - E を押せば、いつでもその場で着火画面を開ける。開いているあいだは日没タイマーが止まる
 - 日没タイマーが 0 になると、その場で着火画面が開く（戻れない）
 - マップは毎日作り直す
+- 昼の始めに天候（晴れ・雨）をマップの降りやすさで決め、その日の夜まで続く。雨の日はふつうの草むらが半分になり、画面が青っぽくなる
+- 昼と夜は画面に HUD を出す（左上 マップと日数、右上 残り時間とタスク欄、左 オプション、左下 体力、下 インベントリ、右下 天候）。Esc でオプション（素材図鑑）を開き、開いているあいだはゲームが止まる
 
 ### 着火
 
@@ -69,6 +71,7 @@ flowchart TD
 - 昼に自分で開いたときは「戻る」で昼に戻れる
 - 日没で開いたときは、持っている素材を全部入れても足切り温度に届かなければゲームオーバー
 - 灰神楽の火口を1個以上入れると、枯れ枝の熱量が2倍になる
+- 雨の日は温度が ×0.7 になる。火蜥蜴の鱗片を入れると ×0.9 で済む
 - 足切り温度はマップデータの「基本値 + 1日あたりの上昇 ×（日数 − 1）」。始まりの地は 100 + 30 ×（日数 − 1）
 
 ### 夜
@@ -137,7 +140,8 @@ flowchart TD
 | マップの追加・切り替え | `data/maps/*.tres`, `project.godot` の `astol_sphere/current_map` | 足切り温度や魔物の倍率はマップごとの値 |
 | 敵の追加 | `data/enemies/*.tres` + `scenes/enemies/` | 挙動が違う敵はシーンを分ける |
 | 火起こしの深化(湿度、風、レシピ) | `scripts/core/fire_calculator.gd` | 純粋関数なので差し替えやすい |
-| バイオーム・洞窟・天候 | `scripts/core/map_generator.gd` | パラメータ追加かレイヤー追加で対応 |
+| バイオーム・洞窟 | `scripts/core/map_generator.gd` | パラメータ追加かレイヤー追加で対応 |
+| 天候の効果 | `scripts/core/fire_calculator.gd`（温度）、`map_generator.gd`（素材の出やすさ）、`scenes/ui/hud.gd`（画面の色） | 天候は `GameState.raining`。昼の始めにマップの降りやすさで決める |
 | 強化項目・装備 | `data/upgrades/*.tres` | |
 | 新フェーズ(例: 夜の襲撃防衛) | `PhaseManager` にフェーズを1つ登録 | 既存フェーズに手を入れない |
 | クリア条件(N日目で脱出 等) | `GameState` に勝利判定を追加 | |
@@ -184,7 +188,7 @@ flowchart TD
 
 `Resource` のサブクラスでデータを定義し、実体は `.tres` として `res://data/` に置く。
 
-- `ItemData`: 名前、アイコン、焚火への効果（枯れ枝の熱量の倍率、冷め方を遅くする量、結界を広げる量）、着火での役割(`FUEL` / `TINDER` / `IGNITER`。画面では FUEL と TINDER を「燃料」、IGNITER を「着火具」と表示する。TINDER は陽だまりの枯れ枝)、発熱量
+- `ItemData`: 名前、アイコン、説明（素材図鑑に出す）、雨を緩めるか（火蜥蜴の鱗片）、焚火への効果（枯れ枝の熱量の倍率、冷め方を遅くする量、結界を広げる量）、着火での役割(`FUEL` / `TINDER` / `IGNITER`。画面では FUEL と TINDER を「燃料」、IGNITER を「着火具」と表示する。TINDER は陽だまりの枯れ枝)、発熱量
 - `BlockData`: タイル、硬さ(採掘にかかる時間)、ドロップする `ItemData`
 - `EnemyData`: HP、攻撃力、移動速度、出現する最小日数、1日ごとの HP・攻撃力・移動速度の伸びと移動速度の上限
 - `UpgradeData`: 装備。名前、説明、作るのに使う素材、上限レベル、1レベルごとの効果（最大体力・攻撃力・採掘速度・攻撃の間隔・移動速度）
@@ -215,7 +219,7 @@ res://
 │   ├── player/
 │   ├── enemies/
 │   ├── world/       World.tscn(Ground / Blocks の TileMapLayer を持つ)
-│   └── ui/
+│   └── ui/          Hud.tscn(昼と夜の HUD とオプション), MenuRow.tscn, FireSlot.tscn
 ├── scripts/
 │   ├── autoload/    game_state.gd, phase_manager.gd, event_bus.gd, meta_progress.gd
 │   ├── core/        fire_calculator.gd, map_generator.gd(ノード非依存)

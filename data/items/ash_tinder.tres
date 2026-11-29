@@ -10,6 +10,7 @@ region = Rect2(40, 0, 8, 8)
 [resource]
 script = ExtResource("1_script")
 id = &"ash_tinder"
+description = "着火具。入れると枯れ枝の熱量が2倍になる"
 display_name = "灰神楽の火口"
 icon = SubResource("AtlasTexture_icon")
 fire_role = 3

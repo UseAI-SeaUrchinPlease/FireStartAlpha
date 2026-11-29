@@ -5,6 +5,8 @@ enum FireRole { NONE, FUEL, TINDER, IGNITER }
 
 @export var id: StringName
 @export var display_name: String
+## One line for the material guide in the options menu (0032).
+@export var description: String
 @export var icon: Texture2D
 @export var fire_role: FireRole = FireRole.NONE
 @export var heat: float = 0.0
@@ -14,3 +16,5 @@ enum FireRole { NONE, FUEL, TINDER, IGNITER }
 @export var cooling_slowdown: float = 0.0
 ## Each piece widens the barrier by this many pixels while the fire burns (0039).
 @export var barrier_bonus: float = 0.0
+## Softens rain's heat loss for the whole fire (0041).
+@export var shields_from_rain := false

@@ -10,6 +10,7 @@ region = Rect2(0, 0, 8, 8)
 [resource]
 script = ExtResource("1_script")
 id = &"wood"
+description = "燃料。温度の持続：入れるほど夜に冷めにくい"
 display_name = "灰被りの薪"
 icon = SubResource("AtlasTexture_icon")
 fire_role = 1

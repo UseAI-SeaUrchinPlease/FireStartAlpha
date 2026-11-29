@@ -1,0 +1,151 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/hud.gd" id="1_script"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_bg"]
+bg_color = Color(0.15, 0.1, 0.1, 0.8)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_fill"]
+bg_color = Color(0.9, 0.35, 0.35, 1)
+
+[node name="Hud" type="CanvasLayer"]
+script = ExtResource("1_script")
+
+[node name="TimeLabel" type="Label" parent="."]
+unique_name_in_owner = true
+offset_left = 400.0
+offset_top = 6.0
+offset_right = 632.0
+offset_bottom = 30.0
+theme_override_font_sizes/font_size = 20
+text = "日没まで 90"
+horizontal_alignment = 2
+
+[node name="DetailLabel" type="Label" parent="."]
+unique_name_in_owner = true
+offset_left = 400.0
+offset_top = 30.0
+offset_right = 632.0
+offset_bottom = 50.0
+horizontal_alignment = 2
+
+[node name="TaskLabel" type="Label" parent="."]
+unique_name_in_owner = true
+offset_left = 440.0
+offset_top = 52.0
+offset_right = 632.0
+offset_bottom = 100.0
+theme_override_colors/font_color = Color(1, 0.92, 0.7, 1)
+theme_override_font_sizes/font_size = 12
+horizontal_alignment = 2
+
+[node name="Gear" type="ColorRect" parent="."]
+offset_left = 8.0
+offset_top = 172.0
+offset_right = 20.0
+offset_bottom = 184.0
+color = Color(0.6, 0.6, 0.6, 1)
+
+[node name="GearLabel" type="Label" parent="."]
+offset_left = 24.0
+offset_top = 170.0
+offset_right = 120.0
+offset_bottom = 188.0
+theme_override_font_sizes/font_size = 10
+text = "Esc  オプション"
+
+[node name="HPTitle" type="Label" parent="."]
+offset_left = 8.0
+offset_top = 332.0
+offset_right = 40.0
+offset_bottom = 352.0
+theme_override_font_sizes/font_size = 12
+text = "体力"
+
+[node name="HPBar" type="ProgressBar" parent="."]
+unique_name_in_owner = true
+offset_left = 40.0
+offset_top = 337.0
+offset_right = 120.0
+offset_bottom = 347.0
+theme_override_styles/background = SubResource("StyleBoxFlat_hp_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_hp_fill")
+max_value = 100.0
+value = 100.0
+show_percentage = false
+
+[node name="HPLabel" type="Label" parent="."]
+unique_name_in_owner = true
+offset_left = 124.0
+offset_top = 332.0
+offset_right = 200.0
+offset_bottom = 352.0
+theme_override_font_sizes/font_size = 12
+text = "100 / 100"
+
+[node name="Inventory" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -120.0
+offset_top = -36.0
+offset_right = 120.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="WeatherLabel" type="Label" parent="."]
+unique_name_in_owner = true
+offset_left = 520.0
+offset_top = 332.0
+offset_right = 632.0
+offset_bottom = 352.0
+theme_override_font_sizes/font_size = 12
+text = "天候  晴れ"
+horizontal_alignment = 2
+
+[node name="Options" type="ColorRect" parent="."]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.8)
+
+[node name="Layout" type="VBoxContainer" parent="Options"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -290.0
+offset_top = -150.0
+offset_right = 290.0
+offset_bottom = 150.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Title" type="Label" parent="Options/Layout"]
+text = "オプション"
+horizontal_alignment = 1
+
+[node name="GuideTitle" type="Label" parent="Options/Layout"]
+theme_override_colors/font_color = Color(1, 0.8, 0.4, 1)
+text = "素材図鑑"
+
+[node name="GuideLabel" type="Label" parent="Options/Layout"]
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 12
+
+[node name="ContinueLabel" type="Label" parent="Options/Layout"]
+theme_override_colors/font_color = Color(1, 0.9, 0.4, 1)
+text = "続ける（E / Esc）"
+horizontal_alignment = 1

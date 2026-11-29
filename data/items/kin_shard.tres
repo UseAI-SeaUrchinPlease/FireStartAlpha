@@ -10,5 +10,6 @@ region = Rect2(48, 0, 8, 8)
 [resource]
 script = ExtResource("1_script")
 id = &"kin_shard"
+description = "虚空の眷属が落とす。自強化で装備を上げ、体力を回復する"
 display_name = "眷属の欠片"
 icon = SubResource("AtlasTexture_icon")

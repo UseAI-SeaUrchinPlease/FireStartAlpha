@@ -10,6 +10,7 @@ region = Rect2(8, 0, 8, 8)
 [resource]
 script = ExtResource("1_script")
 id = &"dry_grass"
+description = "燃料。着火の起点：火をつけるのに1本以上いる"
 display_name = "陽だまりの枯れ枝"
 icon = SubResource("AtlasTexture_icon")
 fire_role = 2
