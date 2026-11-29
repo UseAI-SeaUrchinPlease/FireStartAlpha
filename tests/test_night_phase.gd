@@ -19,6 +19,8 @@ func _ready() -> void:
 func _run() -> void:
 	var night := _night(100.0, 1.0)
 	await get_tree().physics_frame
+	# A frame may already have cooled the fire a little.
+	night._temperature = 100.0
 	_check(is_equal_approx(night.barrier_radius(), 80.0), "a 100° fire makes an 80px barrier")
 	_check(night.enemies().size() == 3, "day one starts with 3 enemies")
 	var all_outside := true
@@ -97,6 +99,8 @@ func _run() -> void:
 func _check_far_side_walks_around(temperature: float) -> void:
 	var night := _night(temperature, 1.0)
 	await get_tree().physics_frame
+	# Later spawns could hit the player back into the barrier, where nothing hunts.
+	night.get_node("%SpawnTimer").stop()
 	for spawned in night.enemies():
 		spawned.free()
 	var fire_spot := night.player.global_position
