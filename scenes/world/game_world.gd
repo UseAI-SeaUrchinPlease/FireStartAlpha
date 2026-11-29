@@ -7,8 +7,15 @@ const GROUND_ATLAS: Dictionary[StringName, Vector2i] = {
 	&"grass_floor": Vector2i(0, 0),
 	&"dirt_floor": Vector2i(1, 0),
 }
+const FLOW_FIELD_DIRECTIONS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
+const FLOW_FIELD_NEIGHBORS: Array[Vector2i] = [
+	Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
+	Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1),
+]
 
 var map: MapLayout
+## Shared by every enemy so they path around blocks without each running a search (from PR #11).
+var flow_field: Dictionary[Vector2i, Vector2i] = {}
 
 var _blocks_by_id: Dictionary[StringName, BlockData] = {}
 
@@ -66,3 +73,42 @@ func cell_center(cell: Vector2i) -> Vector2:
 
 func pixel_size() -> Vector2:
 	return Vector2(map.width, map.height) * TILE_SIZE
+
+
+## Breadth-first distances from goal_cell within a square of radius cells, turned into the
+## next step for each cell. Diagonals are taken only when both side cells are open, so
+## enemies do not snag on corners (PR #11). Cells for which is_closed returns true are avoided.
+func compute_flow_field(goal_cell: Vector2i, radius: int, is_closed := Callable()) -> Dictionary[Vector2i, Vector2i]:
+	var distances: Dictionary[Vector2i, int] = {goal_cell: 0}
+	var queue: Array[Vector2i] = [goal_cell]
+	var head := 0
+	while head < queue.size():
+		var current: Vector2i = queue[head]
+		head += 1
+		for dir in FLOW_FIELD_DIRECTIONS:
+			var neighbor := current + dir
+			if distances.has(neighbor) or not contains(neighbor) or get_block(neighbor) != null:
+				continue
+			if is_closed.is_valid() and is_closed.call(neighbor):
+				continue
+			if absi(neighbor.x - goal_cell.x) > radius or absi(neighbor.y - goal_cell.y) > radius:
+				continue
+			distances[neighbor] = distances[current] + 1
+			queue.append(neighbor)
+
+	var field: Dictionary[Vector2i, Vector2i] = {}
+	for cell: Vector2i in distances:
+		var best_step := Vector2i.ZERO
+		var best_distance: int = distances[cell]
+		for dir in FLOW_FIELD_NEIGHBORS:
+			var neighbor := cell + dir
+			if not distances.has(neighbor) or distances[neighbor] >= best_distance:
+				continue
+			if dir.x != 0 and dir.y != 0:
+				if not distances.has(cell + Vector2i(dir.x, 0)) or not distances.has(cell + Vector2i(0, dir.y)):
+					continue
+			best_distance = distances[neighbor]
+			best_step = dir
+		if best_step != Vector2i.ZERO:
+			field[cell] = best_step
+	return field

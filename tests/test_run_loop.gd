@@ -69,10 +69,11 @@ func _run() -> void:
 	_check(night.world == day_world, "the night is spent on the day's map")
 	_check(not is_instance_valid(day_scene), "the day scene is gone once the night starts")
 
-	night.player.global_position = fire_spot + Vector2(night.barrier_radius * 3.0, 0.0)
+	_check(is_equal_approx(GameState.fire_temperature, 130.0), "the night is lit by the fire's temperature")
+	night.player.global_position = fire_spot + Vector2(night.barrier_radius() * 3.0, 0.0)
 	await get_tree().physics_frame
 	await get_tree().physics_frame
-	_check(night.player.global_position.distance_to(fire_spot) <= night.barrier_radius + 0.01, "the player cannot leave the barrier")
+	_check(not night.is_inside_barrier(night.player.global_position), "the player can leave the barrier")
 
 	night.finish()
 	await get_tree().process_frame

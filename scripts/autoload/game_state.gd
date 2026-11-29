@@ -11,6 +11,8 @@ var day: int = 1
 var hp: int = START_HP
 var max_hp: int = START_HP
 var fire_points: int = 0
+## Temperature of tonight's fire; the night shrinks the barrier from it.
+var fire_temperature := 0.0
 var inventory: Dictionary[ItemData, int] = {}
 var upgrades: Dictionary[UpgradeData, int] = {}
 
@@ -20,6 +22,7 @@ func reset() -> void:
 	max_hp = START_HP
 	hp = max_hp
 	fire_points = 0
+	fire_temperature = 0.0
 	inventory.clear()
 	upgrades.clear()
 	inventory_changed.emit()
