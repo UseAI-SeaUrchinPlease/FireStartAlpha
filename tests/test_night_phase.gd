@@ -59,18 +59,9 @@ func _run() -> void:
 	_check(outcome[0] == "failed", "reaching 0 HP at night is game over")
 	night.queue_free()
 
-	night = _night(60.0, 1.0)
-	await get_tree().physics_frame
-	for spawned in night.enemies():
-		spawned.free()
-	fire_spot = night.player.global_position
-	night.player.global_position = fire_spot + Vector2(night.barrier_radius() + 20.0, 0.0)
-	var far_side := _enemy(night, fire_spot - Vector2(night.barrier_radius() + 4.0, 0.0))
-	Engine.time_scale = 4.0
-	await get_tree().create_timer(10.0).timeout
-	Engine.time_scale = 1.0
-	_check(far_side.global_position.distance_to(night.player.global_position) < 24.0, "an enemy on the far side walks around the barrier to the player")
-	night.queue_free()
+	# 350° puts the far side beyond the old 32-cell flow field.
+	for temperature in [60.0, 350.0]:
+		await _check_far_side_walks_around(temperature)
 
 	night = _night(15.0, 1.0)
 	await get_tree().physics_frame
@@ -101,6 +92,24 @@ func _run() -> void:
 	if _failures == 0:
 		print("test_night_phase: OK")
 	get_tree().quit(1 if _failures > 0 else 0)
+
+
+func _check_far_side_walks_around(temperature: float) -> void:
+	var night := _night(temperature, 1.0)
+	await get_tree().physics_frame
+	for spawned in night.enemies():
+		spawned.free()
+	var fire_spot := night.player.global_position
+	night.player.global_position = fire_spot + Vector2(night.barrier_radius() + 20.0, 0.0)
+	var far_side := _enemy(night, fire_spot - Vector2(night.barrier_radius() + 4.0, 0.0))
+	# Stop at arrival: once hit, the player is knocked back and the enemy keeps following.
+	var deadline := get_tree().create_timer(30.0)
+	Engine.time_scale = 4.0
+	while deadline.time_left > 0.0 and far_side.global_position.distance_to(night.player.global_position) >= 24.0:
+		await get_tree().physics_frame
+	Engine.time_scale = 1.0
+	_check(deadline.time_left > 0.0, "an enemy on the far side of a %d° barrier walks around it to the player" % temperature)
+	night.queue_free()
 
 
 func _night(temperature: float, count_multiplier: float, duration := 60.0) -> NightPhase:

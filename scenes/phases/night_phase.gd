@@ -19,7 +19,6 @@ const SPAWN_INTERVAL_MIN := 4.0
 const SPAWN_GAP := 160.0
 const SPAWN_SPREAD := 80.0
 const SPAWN_ATTEMPTS := 20
-const FLOW_FIELD_RADIUS := 32
 const FLOW_FIELD_COOLDOWN := 0.2
 
 @export var night_duration := 60.0
@@ -69,7 +68,9 @@ func _physics_process(delta: float) -> void:
 	var outside := not is_inside_barrier(player.global_position)
 	_flow_field_left -= delta
 	if outside and _flow_field_left <= 0.0:
-		world.flow_field = world.compute_flow_field(world.cell_at(player.global_position), FLOW_FIELD_RADIUS, _is_deep_in_barrier)
+		# The whole map, so enemies on the far side of a large barrier still get a path (0056).
+		var field_radius := maxi(world.map.width, world.map.height)
+		world.flow_field = world.compute_flow_field(world.cell_at(player.global_position), field_radius, _is_deep_in_barrier)
 		_flow_field_left = FLOW_FIELD_COOLDOWN
 	var radius := barrier_radius()
 	for enemy in enemies():
