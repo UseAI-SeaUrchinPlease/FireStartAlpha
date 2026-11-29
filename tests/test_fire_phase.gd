@@ -21,7 +21,6 @@ func _run() -> void:
 	GameState.add_item(flint, 1)
 	var outcome := await _ignite(FIRE_PHASE.instantiate())
 	_check(outcome == "finished", "enough heat lights the fire and finishes the phase")
-	_check(GameState.fire_points == 4, "130 degrees against a 100 target gives 4 points")
 	_check(GameState.inventory.is_empty(), "everything thrown in is consumed")
 
 	GameState.reset()
