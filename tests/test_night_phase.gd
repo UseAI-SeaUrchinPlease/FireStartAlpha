@@ -94,6 +94,7 @@ func _run() -> void:
 	var fire: Dictionary[ItemData, int] = {wood: 20, amber: 2}
 	night = _night(100.0, 1.0, 60.0, fire)
 	await get_tree().physics_frame
+	night._temperature = 100.0
 	_check(is_equal_approx(night.barrier_radius(), 112.0), "two amber woods widen the barrier by 2 tiles")
 	_check(is_equal_approx(night._cooling, 0.5), "twenty wood halve the cooling")
 	night._temperature = 0.0
