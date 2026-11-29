@@ -82,6 +82,31 @@ func _run() -> void:
 	_check(outcome[0] == "finished", "夜を明かす finishes the phase")
 	phase.queue_free()
 
+	# Level 4 shows the longest costs: a two-digit material count next to 3-digit stocks.
+	GameState.reset()
+	GameState.add_item(shard, 120)
+	for resource in DataDir.load_all("res://data/upgrades"):
+		var upgrade := resource as UpgradeData
+		GameState.add_item(upgrade.material, 1000)
+		for level in 4:
+			GameState.upgrade_equipment(upgrade)
+	phase = UPGRADE_PHASE.instantiate()
+	add_child(phase)
+	await get_tree().process_frame
+	phase.set_focus(UpgradePhase.Choice.ENHANCE)
+	phase.activate_focused()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	# Headless runs use a square window and this layout is centred, so compare against the game's design size centred in it.
+	var design := Vector2(ProjectSettings.get_setting("display/window/size/viewport_width"), ProjectSettings.get_setting("display/window/size/viewport_height"))
+	# The layout keeps a 10px margin; text that is too long widens it to the screen edge and beyond.
+	var screen := Rect2(get_viewport().get_visible_rect().get_center() - design / 2.0, design).grow(-10.0)
+	var labels_on_screen := true
+	for label: Label in phase.find_children("*", "Label", true, false):
+		labels_on_screen = labels_on_screen and screen.encloses(label.get_global_rect())
+	_check(labels_on_screen, "with hundreds of materials and dozens of shards the level 4 list stays on screen")
+	phase.queue_free()
+
 	if _failures == 0:
 		print("test_upgrade_phase: OK")
 	get_tree().quit(1 if _failures > 0 else 0)

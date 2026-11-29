@@ -123,7 +123,7 @@ func _detail(upgrade: UpgradeData) -> String:
 	var level := GameState.upgrade_level(upgrade)
 	if level == 0:
 		return upgrade.description
-	return "Lv %d / %d   %s" % [level, upgrade.max_level, upgrade.description]
+	return "Lv%d/%d  %s" % [level, upgrade.max_level, upgrade.description]
 
 
 func _cost(upgrade: UpgradeData) -> String:
@@ -138,5 +138,5 @@ func _cost(upgrade: UpgradeData) -> String:
 	var cost := GameState.upgrade_cost(upgrade)
 	for item: ItemData in cost:
 		var label := "欠片" if item == GameState.SHARD else item.display_name
-		parts.append("%s %d / %d" % [label, GameState.inventory.get(item, 0), cost[item]])
-	return "   ".join(parts)
+		parts.append("%s %d/%d" % [label, GameState.inventory.get(item, 0), cost[item]])
+	return "  ".join(parts)
