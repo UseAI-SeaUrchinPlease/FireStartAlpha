@@ -99,7 +99,7 @@ func _run() -> void:
 	await get_tree().physics_frame
 	night._temperature = 600.0
 	_check(is_equal_approx(night.barrier_radius(), 112.0), "two amber woods widen the barrier by 2 tiles")
-	_check(is_equal_approx(night._cooling, NightPhase.COOLING_PER_SECOND / 2.0), "twenty wood halve the cooling")
+	_check(is_equal_approx(night._cooling, 3.0), "twenty wood halve the 6° a second cooling")
 	night._temperature = 0.0
 	_check(night.barrier_radius() == 0.0, "amber wood's reach goes out with the fire")
 	night.queue_free()
