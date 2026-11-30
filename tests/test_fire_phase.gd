@@ -14,6 +14,12 @@ func _run() -> void:
 	var wood: ItemData = load("res://data/items/wood.tres")
 	var dry_grass: ItemData = load("res://data/items/dry_grass.tres")
 	var flint: ItemData = load("res://data/items/flint.tres")
+	# Fixed cutoffs (100° + 30° a day, no rain), so tuning the real maps leaves these checks alone (0069).
+	var test_map := (load("res://data/maps/start.tres") as MapData).duplicate() as MapData
+	test_map.base_target_temperature = 100.0
+	test_map.target_temperature_per_day = 30.0
+	test_map.rain_chance = 0.0
+	GameState.map = test_map
 
 	GameState.reset()
 	GameState.add_item(wood, 3)
@@ -74,7 +80,11 @@ func _run() -> void:
 	_check(not cancelled[0], "an ignition forced by sunset cannot go back")
 	phase.queue_free()
 
+	# The longest title: a real four-digit cutoff on a rainy day.
+	GameState.map = load("res://data/maps/orpheus.tres")
 	GameState.reset()
+	GameState.day = 5
+	GameState.raining = true
 	for id in ["wood", "dry_grass", "amber_wood", "flint", "salamander_scale", "ash_tinder"]:
 		GameState.add_item(load("res://data/items/%s.tres" % id), 2)
 	phase = FIRE_PHASE.instantiate()

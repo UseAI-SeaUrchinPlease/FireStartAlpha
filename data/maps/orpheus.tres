@@ -6,8 +6,8 @@
 script = ExtResource("1_script")
 id = &"orpheus"
 display_name = "オルフェウス"
-base_target_temperature = 200.0
-target_temperature_per_day = 50.0
+base_target_temperature = 1200.0
+target_temperature_per_day = 667.0
 night_enemy_count_multiplier = 2.0
 night_enemy_strength_multiplier = 2.0
 rain_chance = 0.4

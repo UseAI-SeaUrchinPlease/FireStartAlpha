@@ -17,6 +17,12 @@ func _run() -> void:
 	MetaProgress.reset_progress()
 	var start_wood: UnlockData = load("res://data/unlocks/start_wood.tres")
 	var wood: ItemData = load("res://data/items/wood.tres")
+	# Fixed cutoffs (100° + 30° a day, no rain), so tuning the real maps leaves these checks alone (0069).
+	var test_map := (load("res://data/maps/start.tres") as MapData).duplicate() as MapData
+	test_map.base_target_temperature = 100.0
+	test_map.target_temperature_per_day = 30.0
+	test_map.rain_chance = 0.0
+	GameState.map = test_map
 
 	add_child(MAIN_SCENE.instantiate())
 	await get_tree().process_frame

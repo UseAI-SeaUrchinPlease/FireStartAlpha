@@ -5,8 +5,11 @@ const ENEMY_SCENE := preload("res://scenes/enemies/Enemy.tscn")
 const PICKUP_SCENE := preload("res://scenes/world/ItemPickup.tscn")
 const SHARD: ItemData = preload("res://data/items/kin_shard.tres")
 const BARRIER_COLOR := Color(1.0, 0.6, 0.2)
-const RADIUS_PER_DEGREE := 0.8
-const COOLING_PER_SECOND := 1.0
+# A sixth of the old 0.8 and 1, since the cutoff went up sixfold (0066, 0067).
+const RADIUS_PER_DEGREE := 0.8 / 6.0
+const COOLING_PER_SECOND := 6.0
+# Fits on screen and leaves room to spawn enemies outside it (0067).
+const MAX_BARRIER_RADIUS := 160.0
 # Spawn numbers come from PR #11; the map multiplies them (0047).
 const INITIAL_ENEMIES := 3
 const INITIAL_ENEMIES_PER_DAY := 2
@@ -20,6 +23,8 @@ const SPAWN_GAP := 160.0
 const SPAWN_SPREAD := 80.0
 const SPAWN_ATTEMPTS := 20
 const FLOW_FIELD_COOLDOWN := 0.2
+# Steps searched past the farthest enemy, so an enemy that moves on still has a path (0068).
+const FLOW_FIELD_MARGIN := 4
 
 @export var night_duration := 60.0
 
@@ -70,14 +75,16 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	var outside := not is_inside_barrier(player.global_position)
+	var hunters := enemies()
 	_flow_field_left -= delta
-	if outside and _flow_field_left <= 0.0:
-		# The whole map, so enemies on the far side of a large barrier still get a path (0056).
-		var field_radius := maxi(world.map.width, world.map.height)
-		world.flow_field = world.compute_flow_field(world.cell_at(player.global_position), field_radius, _is_deep_in_barrier)
+	if outside and not hunters.is_empty() and _flow_field_left <= 0.0:
+		var cells: Array[Vector2i] = []
+		for enemy in hunters:
+			cells.append(world.cell_at(enemy.global_position))
+		world.flow_field = world.compute_flow_field(world.cell_at(player.global_position), cells, FLOW_FIELD_MARGIN, _is_deep_in_barrier)
 		_flow_field_left = FLOW_FIELD_COOLDOWN
 	var radius := barrier_radius()
-	for enemy in enemies():
+	for enemy in hunters:
 		enemy.hunting = outside
 		# Enemies cannot enter the barrier (0034); push them back to its edge.
 		var offset := enemy.global_position - _barrier.global_position
@@ -96,7 +103,7 @@ func _process(delta: float) -> void:
 func barrier_radius() -> float:
 	if _temperature <= 0.0:
 		return 0.0
-	return _temperature * RADIUS_PER_DEGREE + _barrier_bonus
+	return minf(_temperature * RADIUS_PER_DEGREE + _barrier_bonus, MAX_BARRIER_RADIUS)
 
 
 func is_inside_barrier(point: Vector2) -> bool:

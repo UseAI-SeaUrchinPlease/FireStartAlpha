@@ -5,7 +5,8 @@ signal cancelled
 
 const SLOT_SCENE := preload("res://scenes/ui/FireSlot.tscn")
 const RESULT_DELAY := 2.0
-const FLAME_PER_DEGREE := 0.4
+# A sixth of the old 0.4, since the cutoff went up sixfold (0066).
+const FLAME_PER_DEGREE := 0.4 / 6.0
 const FLAME_MIN := 24
 const FLAME_MAX := 140
 

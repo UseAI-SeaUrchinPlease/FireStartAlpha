@@ -75,26 +75,34 @@ func pixel_size() -> Vector2:
 	return Vector2(map.width, map.height) * TILE_SIZE
 
 
-## Breadth-first distances from goal_cell within a square of radius cells, turned into the
-## next step for each cell. Diagonals are taken only when both side cells are open, so
+## Breadth-first distances from goal_cell, turned into the next step for each cell. The search
+## stops margin steps past the farthest of targets, or covers everything it can reach when a
+## target is unreachable (0068). Diagonals are taken only when both side cells are open, so
 ## enemies do not snag on corners (PR #11). Cells for which is_closed returns true are avoided.
-func compute_flow_field(goal_cell: Vector2i, radius: int, is_closed := Callable()) -> Dictionary[Vector2i, Vector2i]:
+func compute_flow_field(goal_cell: Vector2i, targets: Array[Vector2i], margin: int, is_closed := Callable()) -> Dictionary[Vector2i, Vector2i]:
 	var distances: Dictionary[Vector2i, int] = {goal_cell: 0}
 	var queue: Array[Vector2i] = [goal_cell]
+	var unreached: Dictionary[Vector2i, bool] = {}
+	for target in targets:
+		unreached[target] = true
+	unreached.erase(goal_cell)
+	var last_distance := margin if unreached.is_empty() else -1
 	var head := 0
 	while head < queue.size():
 		var current: Vector2i = queue[head]
 		head += 1
+		if last_distance >= 0 and distances[current] >= last_distance:
+			break
 		for dir in FLOW_FIELD_DIRECTIONS:
 			var neighbor := current + dir
 			if distances.has(neighbor) or not contains(neighbor) or get_block(neighbor) != null:
 				continue
 			if is_closed.is_valid() and is_closed.call(neighbor):
 				continue
-			if absi(neighbor.x - goal_cell.x) > radius or absi(neighbor.y - goal_cell.y) > radius:
-				continue
 			distances[neighbor] = distances[current] + 1
 			queue.append(neighbor)
+			if unreached.erase(neighbor) and unreached.is_empty():
+				last_distance = distances[neighbor] + margin
 
 	var field: Dictionary[Vector2i, Vector2i] = {}
 	for cell: Vector2i in distances:
