@@ -85,7 +85,7 @@ func _run() -> void:
 	# Headless runs use a square window, so compare against the game's design size.
 	var screen := Rect2(0.0, 0.0, ProjectSettings.get_setting("display/window/size/viewport_width"), ProjectSettings.get_setting("display/window/size/viewport_height"))
 	var labels_on_screen := true
-	for path in ["%TitleLabel", "%PredictLabel", "%ResultLabel", "%HintLabel"]:
+	for path in ["%TitleLabel", "%PredictLabel", "%ResultLabel", "%HintLabel", "%CampfireSpot"]:
 		labels_on_screen = labels_on_screen and screen.encloses(phase.get_node(path).get_global_rect())
 	_check(labels_on_screen, "with all six materials the whole ignition screen stays on screen")
 	phase.queue_free()
