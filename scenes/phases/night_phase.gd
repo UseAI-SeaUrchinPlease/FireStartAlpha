@@ -99,11 +99,11 @@ func _process(delta: float) -> void:
 	_hud.set_detail("焚火 %d°" % ceili(_temperature))
 
 
-## Amber wood's extra reach goes out with the fire (0061).
+## Amber wood's extra reach goes out with the fire (0061) and is added past the cap (0067).
 func barrier_radius() -> float:
 	if _temperature <= 0.0:
 		return 0.0
-	return minf(_temperature * RADIUS_PER_DEGREE + _barrier_bonus, MAX_BARRIER_RADIUS)
+	return minf(_temperature * RADIUS_PER_DEGREE, MAX_BARRIER_RADIUS) + _barrier_bonus
 
 
 func is_inside_barrier(point: Vector2) -> bool:

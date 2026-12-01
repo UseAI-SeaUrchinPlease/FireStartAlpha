@@ -24,6 +24,9 @@ func _run() -> void:
 	_check(is_equal_approx(night.barrier_radius(), 80.0), "a 600° fire makes an 80px barrier")
 	night._temperature = 6000.0
 	_check(is_equal_approx(night.barrier_radius(), NightPhase.MAX_BARRIER_RADIUS), "the barrier stops growing at its cap")
+	night._barrier_bonus = 16.0
+	_check(is_equal_approx(night.barrier_radius(), NightPhase.MAX_BARRIER_RADIUS + 16.0), "amber wood still widens a barrier at its cap")
+	night._barrier_bonus = 0.0
 	night._temperature = 600.0
 	_check(night.enemies().size() == 3, "day one starts with 3 enemies")
 	var all_outside := true
