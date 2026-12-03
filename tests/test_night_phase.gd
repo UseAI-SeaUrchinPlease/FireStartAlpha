@@ -17,11 +17,17 @@ func _ready() -> void:
 
 
 func _run() -> void:
-	var night := _night(100.0, 1.0)
+	var night := _night(600.0, 1.0)
 	await get_tree().physics_frame
 	# A frame may already have cooled the fire a little.
-	night._temperature = 100.0
-	_check(is_equal_approx(night.barrier_radius(), 80.0), "a 100° fire makes an 80px barrier")
+	night._temperature = 600.0
+	_check(is_equal_approx(night.barrier_radius(), 80.0), "a 600° fire makes an 80px barrier")
+	night._temperature = 6000.0
+	_check(is_equal_approx(night.barrier_radius(), NightPhase.MAX_BARRIER_RADIUS), "the barrier stops growing at its cap")
+	night._barrier_bonus = 16.0
+	_check(is_equal_approx(night.barrier_radius(), NightPhase.MAX_BARRIER_RADIUS + 16.0), "amber wood still widens a barrier at its cap")
+	night._barrier_bonus = 0.0
+	night._temperature = 600.0
 	_check(night.enemies().size() == 3, "day one starts with 3 enemies")
 	var all_outside := true
 	for enemy in night.enemies():
@@ -61,11 +67,11 @@ func _run() -> void:
 	_check(outcome[0] == "failed", "reaching 0 HP at night is game over")
 	night.queue_free()
 
-	# 350° puts the far side beyond the old 32-cell flow field.
-	for temperature in [60.0, 350.0]:
+	# The largest barrier, at its cap, must still let the far side walk around.
+	for temperature in [360.0, 1200.0]:
 		await _check_far_side_walks_around(temperature)
 
-	night = _night(15.0, 1.0)
+	night = _night(90.0, 1.0)
 	await get_tree().physics_frame
 	for spawned in night.enemies():
 		spawned.free()
@@ -75,15 +81,15 @@ func _run() -> void:
 	_check(GameState.hp == GameState.max_hp, "an enemy touching a player inside the barrier does no damage")
 	night.queue_free()
 
-	night = _night(100.0, 2.0)
+	night = _night(600.0, 2.0)
 	await get_tree().physics_frame
 	_check(night.enemies().size() == 6, "the map's count multiplier doubles the starting enemies")
 	_check(night.max_enemies() == 12 and is_equal_approx(night.spawn_interval(), 6.0), "the multiplier raises the cap and shortens the interval")
 	night.queue_free()
 
 	GameState.reset()
-	GameState.fire_temperature = 100.0
-	night = _night(100.0, 1.0, SHORT_NIGHT)
+	GameState.fire_temperature = 600.0
+	night = _night(600.0, 1.0, SHORT_NIGHT)
 	night.finished.connect(func() -> void: outcome[0] = "finished")
 	await get_tree().create_timer(SHORT_NIGHT * 3.0).timeout
 	_check(outcome[0] == "finished", "the night ends when the timer runs out")
@@ -92,20 +98,55 @@ func _run() -> void:
 	var wood: ItemData = load("res://data/items/wood.tres")
 	var amber: ItemData = load("res://data/items/amber_wood.tres")
 	var fire: Dictionary[ItemData, int] = {wood: 20, amber: 2}
-	night = _night(100.0, 1.0, 60.0, fire)
+	night = _night(600.0, 1.0, 60.0, fire)
 	await get_tree().physics_frame
-	night._temperature = 100.0
+	night._temperature = 600.0
 	_check(is_equal_approx(night.barrier_radius(), 112.0), "two amber woods widen the barrier by 2 tiles")
-	_check(is_equal_approx(night._cooling, 0.5), "twenty wood halve the cooling")
+	_check(is_equal_approx(night._cooling, 3.0), "twenty wood halve the 6° a second cooling")
 	night._temperature = 0.0
 	_check(night.barrier_radius() == 0.0, "amber wood's reach goes out with the fire")
 	night.queue_free()
 
 	await _check_no_attack_while_digging()
+	_check_flow_field_stops()
+	await _check_no_field_without_enemies()
 
 	if _failures == 0:
 		print("test_night_phase: OK")
 	get_tree().quit(1 if _failures > 0 else 0)
+
+
+# An open field, so the search distance is the walking distance.
+func _check_flow_field_stops() -> void:
+	var world := _world(load("res://data/maps/start.tres"))
+	var goal := Vector2i(MAP_SIZE / 2, MAP_SIZE / 2)
+	var target := goal + Vector2i(5, 0)
+	var field := world.compute_flow_field(goal, [target] as Array[Vector2i], 4)
+	var within_reach := true
+	for cell: Vector2i in field:
+		within_reach = within_reach and absi(cell.x - goal.x) + absi(cell.y - goal.y) <= 5 + 4
+	_check(field.has(target) and within_reach, "the path search stops 4 steps past the farthest enemy")
+	var everything := world.compute_flow_field(goal, [] as Array[Vector2i], MAP_SIZE * 2)
+	var walled := world.compute_flow_field(goal, [target, Vector2i.ZERO] as Array[Vector2i], 4)
+	_check(walled.size() == everything.size(), "an enemy that cannot be reached makes it search everything")
+	world.get_parent().queue_free()
+
+
+func _check_no_field_without_enemies() -> void:
+	var night := _night(600.0, 1.0)
+	await get_tree().physics_frame
+	night.get_node("%SpawnTimer").stop()
+	for spawned in night.enemies():
+		spawned.free()
+	night.player.global_position += Vector2(night.barrier_radius() + 48.0, 0.0)
+	night.world.flow_field = {}
+	await get_tree().create_timer(NightPhase.FLOW_FIELD_COOLDOWN * 2.0).timeout
+	_check(night.world.flow_field.is_empty(), "no path is computed while there are no enemies")
+	_enemy(night, night.player.global_position + Vector2(64.0, 0.0))
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	_check(not night.world.flow_field.is_empty(), "the first enemy to appear gets a path on the next frame")
+	night.queue_free()
 
 
 func _check_far_side_walks_around(temperature: float) -> void:
