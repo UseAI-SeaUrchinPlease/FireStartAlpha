@@ -35,7 +35,12 @@ func _ready() -> void:
 
 	GameState.hp_changed.connect(_on_hp_changed)
 	_hud.refresh_weather()
-	_hud.set_tasks(PackedStringArray(["素材を集める", "E で着火"]))
+	_hud.set_tasks(PackedStringArray([
+		"J で木や岩を掘って素材を集める",
+		"日没までに %d° の火を起こす" % GameState.target_temperature(),
+		"E で着火",
+	]))
+	_hud.set_controls(PackedStringArray(["WASD・矢印  移動", "J  掘る（長押し）", "K  攻撃", "E  着火"]))
 
 	_day_timer.timeout.connect(_on_day_timer_timeout)
 	_day_timer.start(day_duration)

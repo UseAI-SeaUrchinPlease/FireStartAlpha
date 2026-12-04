@@ -30,7 +30,10 @@ func _run() -> void:
 
 	PhaseManager.current_scene().finish()
 	await get_tree().process_frame
-	_check(PhaseManager.current_phase == PhaseManager.Phase.DAY, "starting from the title enters day one")
+	_check(PhaseManager.current_phase == PhaseManager.Phase.HOW_TO_PLAY, "starting from the title shows how to play first")
+	_press(&"interact")
+	await get_tree().process_frame
+	_check(PhaseManager.current_phase == PhaseManager.Phase.DAY, "E on how to play enters day one")
 	_check(GameState.day == 1 and GameState.inventory.is_empty(), "a fresh run starts empty")
 
 	GameState.damage(GameState.hp)
@@ -43,6 +46,9 @@ func _run() -> void:
 	_check(PhaseManager.current_phase == PhaseManager.Phase.TITLE, "game over returns to the title")
 
 	_check(MetaProgress.buy_unlock(start_wood), "the first run's ash buys the first unlock")
+	PhaseManager.current_scene().finish()
+	await get_tree().process_frame
+	_check(PhaseManager.current_phase == PhaseManager.Phase.HOW_TO_PLAY, "every run shows how to play again")
 	PhaseManager.current_scene().finish()
 	await get_tree().process_frame
 	_check(PhaseManager.current_phase == PhaseManager.Phase.DAY, "a second run starts")

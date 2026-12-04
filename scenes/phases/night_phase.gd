@@ -58,7 +58,8 @@ func _ready() -> void:
 
 	GameState.hp_changed.connect(_on_hp_changed)
 	_darkness.color = Hud.weather_tint(_darkness.color)
-	_hud.set_tasks(PackedStringArray(["結界の中で夜明けを待つ"]))
+	_hud.set_tasks(PackedStringArray(["結界の中で夜明けを待つ", "外に出ると眷属が追ってくる"]))
+	_hud.set_controls(PackedStringArray(["WASD・矢印  移動", "J  掘る（長押し）", "K  攻撃"]))
 
 	for resource in DataDir.load_all("res://data/enemies"):
 		var enemy_type := resource as EnemyData

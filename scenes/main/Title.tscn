@@ -42,6 +42,13 @@ theme_override_font_sizes/font_size = 32
 text = "FireStarting"
 horizontal_alignment = 1
 
+[node name="TaglineLabel" type="Label" parent="UI/Root/Layout"]
+unique_name_in_owner = true
+theme_override_colors/font_color = Color(1, 0.8, 0.4, 1)
+theme_override_font_sizes/font_size = 12
+text = "昼に集めて、日が沈むまでに火を起こす。火がつかなければ、そこで終わり。"
+horizontal_alignment = 1
+
 [node name="BestLabel" type="Label" parent="UI/Root/Layout"]
 unique_name_in_owner = true
 text = "さいこう記録: 0日"

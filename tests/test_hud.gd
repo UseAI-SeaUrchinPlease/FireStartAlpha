@@ -50,9 +50,54 @@ func _run() -> void:
 		day.queue_free()
 	GameState.reset()
 
+	await _check_layouts()
+
 	if _failures == 0:
 		print("test_hud: OK")
 	get_tree().quit(1 if _failures > 0 else 0)
+
+
+# The longest texts: a real four-digit cutoff for the day's task, and the title and how-to screens.
+func _check_layouts() -> void:
+	# Headless runs use a square window; the anchored screens need the game's design size.
+	get_window().size = Vector2i(_screen().size)
+	await get_tree().process_frame
+	GameState.map = load("res://data/maps/orpheus.tres")
+	GameState.reset()
+	GameState.day = 10
+	GameState.add_item(WOOD, 99)
+	GameState.add_item(FLINT, 99)
+	GameState.add_item(SHARD, 99)
+	var day: DayPhase = DAY_PHASE.instantiate()
+	add_child(day)
+	await get_tree().process_frame
+	var hud: Hud = day.get_node("%Hud")
+	var tasks := hud.get_node("%TaskLabel") as Label
+	_check(tasks.text.contains("%d°" % GameState.target_temperature()), "the day's task names the cutoff")
+	var controls := hud.get_node("%ControlsLabel") as Label
+	_check(controls.text.contains("J  掘る"), "the day lists the keys")
+	var screen := _screen()
+	var placed := true
+	for label: Control in [tasks, controls]:
+		var rect := label.get_global_rect()
+		placed = placed and screen.encloses(rect)
+		for other in ["%Inventory", "%HPLabel", "%HPBar", "%TimeLabel"]:
+			placed = placed and not rect.intersects(hud.get_node(other).get_global_rect())
+	_check(placed and not tasks.get_global_rect().intersects(controls.get_global_rect()), "the tasks and keys stay on screen and clear of the rest of the HUD")
+	day.queue_free()
+	GameState.reset()
+
+	for path in ["res://scenes/main/Title.tscn", "res://scenes/main/HowToPlay.tscn"]:
+		var scene: Node = load(path).instantiate()
+		add_child(scene)
+		await get_tree().process_frame
+		var layout := scene.get_node("UI/Root/Layout") as Control
+		_check(screen.encloses(layout.get_global_rect()), "%s stays on screen" % path.get_file())
+		scene.queue_free()
+
+
+func _screen() -> Rect2:
+	return Rect2(0.0, 0.0, ProjectSettings.get_setting("display/window/size/viewport_width"), ProjectSettings.get_setting("display/window/size/viewport_height"))
 
 
 func _press(action: StringName) -> void:

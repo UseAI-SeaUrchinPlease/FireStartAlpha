@@ -31,11 +31,13 @@ horizontal_alignment = 2
 
 [node name="TaskLabel" type="Label" parent="."]
 unique_name_in_owner = true
-offset_left = 440.0
+offset_left = 392.0
 offset_top = 52.0
 offset_right = 632.0
-offset_bottom = 100.0
+offset_bottom = 104.0
 theme_override_colors/font_color = Color(1, 0.92, 0.7, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 12
 horizontal_alignment = 2
 
@@ -51,8 +53,20 @@ offset_left = 24.0
 offset_top = 170.0
 offset_right = 120.0
 offset_bottom = 188.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 10
 text = "Esc  オプション"
+
+[node name="ControlsLabel" type="Label" parent="."]
+unique_name_in_owner = true
+offset_left = 24.0
+offset_top = 190.0
+offset_right = 140.0
+offset_bottom = 250.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 10
 
 [node name="HPTitle" type="Label" parent="."]
 offset_left = 8.0
