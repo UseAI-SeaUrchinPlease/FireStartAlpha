@@ -1,7 +1,6 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scenes/phases/fire_phase.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://scenes/ui/FireSlot.tscn" id="2_slot"]
 [ext_resource type="Texture2D" path="res://assets/sprites/campfire.png" id="3_campfire"]
 
 [sub_resource type="Gradient" id="Gradient_flame"]
@@ -22,6 +21,7 @@ bg_color = Color(1, 0.55, 0.15, 1)
 script = ExtResource("1_script")
 
 [node name="UI" type="CanvasLayer" parent="."]
+layer = 2
 
 [node name="Root" type="Control" parent="UI"]
 anchors_preset = 15
@@ -31,6 +31,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Background" type="ColorRect" parent="UI/Root"]
+z_index = -2
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -38,13 +39,78 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.05, 0.05, 0.12, 1)
 
-[node name="Campfire" type="Node2D" parent="UI/Root"]
-position = Vector2(320, 322)
+[node name="Layout" type="VBoxContainer" parent="UI/Root"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -270.0
+offset_top = 6.0
+offset_right = 270.0
+offset_bottom = 300.0
+grow_horizontal = 2
+theme_override_constants/separation = 4
 
-[node name="Sprite" type="Sprite2D" parent="UI/Root/Campfire"]
+[node name="TitleLabel" type="Label" parent="UI/Root/Layout"]
+unique_name_in_owner = true
+text = "1日目の夜   目標 100°"
+horizontal_alignment = 1
+
+[node name="Slots" type="GridContainer" parent="UI/Root/Layout"]
+unique_name_in_owner = true
+size_flags_horizontal = 4
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 8
+columns = 4
+
+[node name="BackLabel" type="Label" parent="UI/Root/Layout/Slots"]
+unique_name_in_owner = true
+text = "戻る"
+
+[node name="PredictLabel" type="Label" parent="UI/Root/Layout"]
+unique_name_in_owner = true
+text = "予想 0°"
+horizontal_alignment = 1
+
+[node name="TempGauge" type="ProgressBar" parent="UI/Root/Layout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 14)
+size_flags_horizontal = 4
+theme_override_styles/background = SubResource("StyleBoxFlat_gauge_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_gauge_fill")
+max_value = 100.0
+show_percentage = false
+
+[node name="ResultLabel" type="Label" parent="UI/Root/Layout"]
+unique_name_in_owner = true
+horizontal_alignment = 1
+
+[node name="HintLabel" type="Label" parent="UI/Root/Layout"]
+unique_name_in_owner = true
+text = "← → えらぶ   ↑ ↓ かずをかえる   E 火をつける"
+horizontal_alignment = 1
+
+[node name="CampfireSpot" type="Control" parent="UI/Root/Layout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 46)
+size_flags_horizontal = 4
+
+[node name="Campfire" type="Node2D" parent="UI/Root/Layout/CampfireSpot"]
+z_index = -1
+position = Vector2(24, 30)
+
+[node name="Sprite" type="Sprite2D" parent="UI/Root/Layout/CampfireSpot/Campfire"]
 texture = ExtResource("3_campfire")
 
-[node name="Flame" type="CPUParticles2D" parent="UI/Root/Campfire"]
+[node name="NameLabel" type="Label" parent="UI/Root/Layout/CampfireSpot/Campfire"]
+offset_left = -24.0
+offset_top = -30.0
+offset_right = 24.0
+offset_bottom = -18.0
+theme_override_font_sizes/font_size = 8
+text = "焚火"
+horizontal_alignment = 1
+
+[node name="Flame" type="CPUParticles2D" parent="UI/Root/Layout/CampfireSpot/Campfire"]
 unique_name_in_owner = true
 position = Vector2(0, -4)
 emitting = false
@@ -61,7 +127,7 @@ scale_amount_min = 2.0
 scale_amount_max = 4.0
 color_ramp = SubResource("Gradient_flame")
 
-[node name="Smoke" type="CPUParticles2D" parent="UI/Root/Campfire"]
+[node name="Smoke" type="CPUParticles2D" parent="UI/Root/Layout/CampfireSpot/Campfire"]
 unique_name_in_owner = true
 position = Vector2(0, -6)
 emitting = false
@@ -77,61 +143,3 @@ initial_velocity_max = 30.0
 scale_amount_min = 3.0
 scale_amount_max = 6.0
 color_ramp = SubResource("Gradient_smoke")
-
-[node name="Layout" type="VBoxContainer" parent="UI/Root"]
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -260.0
-offset_top = -170.0
-offset_right = 260.0
-offset_bottom = 110.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/separation = 10
-alignment = 1
-
-[node name="TitleLabel" type="Label" parent="UI/Root/Layout"]
-unique_name_in_owner = true
-text = "1日目の夜   目標 100°"
-horizontal_alignment = 1
-
-[node name="Slots" type="HBoxContainer" parent="UI/Root/Layout"]
-theme_override_constants/separation = 16
-alignment = 1
-
-[node name="FuelSlot" parent="UI/Root/Layout/Slots" instance=ExtResource("2_slot")]
-unique_name_in_owner = true
-role = 1
-
-[node name="TinderSlot" parent="UI/Root/Layout/Slots" instance=ExtResource("2_slot")]
-unique_name_in_owner = true
-role = 2
-
-[node name="IgniterSlot" parent="UI/Root/Layout/Slots" instance=ExtResource("2_slot")]
-unique_name_in_owner = true
-role = 3
-
-[node name="PredictLabel" type="Label" parent="UI/Root/Layout"]
-unique_name_in_owner = true
-text = "予想 0°"
-horizontal_alignment = 1
-
-[node name="TempGauge" type="ProgressBar" parent="UI/Root/Layout"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(320, 14)
-size_flags_horizontal = 4
-theme_override_styles/background = SubResource("StyleBoxFlat_gauge_bg")
-theme_override_styles/fill = SubResource("StyleBoxFlat_gauge_fill")
-max_value = 100.0
-show_percentage = false
-
-[node name="HintLabel" type="Label" parent="UI/Root/Layout"]
-text = "← →  えらぶ      ↑ ↓  かずをかえる      E  火をつける"
-horizontal_alignment = 1
-
-[node name="ResultLabel" type="Label" parent="UI/Root/Layout"]
-unique_name_in_owner = true
-horizontal_alignment = 1

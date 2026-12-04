@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/upgrade_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/items/flint.tres" id="2_material"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"sword"
+display_name = "剣"
+description = "攻撃力 +1"
+material = ExtResource("2_material")
+max_level = 5
+attack_bonus = 1

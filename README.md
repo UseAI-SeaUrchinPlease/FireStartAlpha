@@ -10,10 +10,13 @@
 | 掘る(採取) | J 長押し | X ボタン |
 | 攻撃 | K | B ボタン |
 | 決定・メニュー操作 | E | Y ボタン |
+| オプション | Esc | Start |
 
-- 昼: マップを歩き回り、木・岩・草むらを掘って素材を集める。ゾンビに触れるとダメージ
-- 夜(火起こし): ← →でスロット選択、↑ ↓で個数変更、E で点火
-- 夜(強化): ↑ ↓ で項目選択、E で購入/次の日へ
+- 昼: マップを歩き回り、木・岩・草むらを掘って素材を集める。E でいつでもその場で着火画面を開ける。日没になると着火画面が開く
+- 着火: ← → で素材を選択、↑ ↓ で個数変更(長押しで連続)、E で火をつける(足切り温度に届いていないとつけられない)。昼に自分で開いたときは「戻る」を選んで E で昼に戻れる
+- 夜: 焚火の結界の中で夜明けを待つ。外に出て虚空の眷属と戦い、眷属の欠片を拾うこともできる
+- 自強化: ↑ ↓ で項目選択、E で決定（装備の一覧では「戻る」で4つのボタンに戻る）
+- 昼と夜: Esc でオプション（素材図鑑）を開く。開いているあいだはゲームが止まり、Esc か E で閉じる
 - タイトル/ゲームオーバー画面も ↑ ↓ + E で操作
 
 ## 開発者へ向けたメモ
@@ -23,6 +26,7 @@
 - `.mcp.json` は各自のローカル環境(Godotの実行パスなど)に依存するため `.gitignore` 対象です。AI/MCPツールを使う場合は各自で作成してください
 - 本プロジェクトの開発には [godot-mcp](https://github.com/LeeSinLiang/godot-mcp)(シーン編集・実行・デバッグ出力取得などをAIから操作するMCPサーバー)を使用しています
 - テストは `tests/` にヘッドレスで実行できる形で置いています。`extends SceneTree` のものは `godot --headless --path . --script res://tests/xxx.gd`、Autoload に依存するものは `.tscn` にして `godot --headless --path . res://tests/Xxx.tscn` で実行してください
+- 何日目に足切り温度に足りなくなるかは `godot --headless --path . --script res://tools/sim_gather.gd -- start 0.33` で見積もれます（マップの id と、一番近いブロックから掘り続けたときに比べた速さの割合）
 - レンダラーはデスクトップ/エディタが Forward+、Web 書き出しのみ `gl_compatibility`(`project.godot` の `renderer/rendering_method.web` で上書き)。Web は Forward+ 非対応なので変更時は注意
 - 日本語テキストは `assets/fonts/DotGothic16-Regular.ttf` を `gui/theme/custom_font` に設定して表示しています。外すと日本語が文字化け(豆腐)します
 - `main`/`master` に push すると GitHub Actions (`.github/workflows/deploy-web.yml`) が自動でWeb版をビルドし GitHub Pages に公開します

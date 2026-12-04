@@ -28,9 +28,9 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -240.0
+offset_left = -310.0
 offset_top = -150.0
-offset_right = 240.0
+offset_right = 310.0
 offset_bottom = 150.0
 grow_horizontal = 2
 grow_vertical = 2
@@ -42,14 +42,9 @@ unique_name_in_owner = true
 text = "1日目の夜   強化"
 horizontal_alignment = 1
 
-[node name="PointsLabel" type="Label" parent="UI/Root/Layout"]
-unique_name_in_owner = true
-text = "ポイント: 0"
-horizontal_alignment = 1
-
 [node name="HPLabel" type="Label" parent="UI/Root/Layout"]
 unique_name_in_owner = true
-text = "HP 10 / 10   攻撃 1"
+text = "HP 100 / 100   眷属の欠片 0"
 horizontal_alignment = 1
 
 [node name="Rows" type="VBoxContainer" parent="UI/Root/Layout"]
