@@ -1,0 +1,86 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/main/how_to_play.gd" id="1_script"]
+
+[node name="HowToPlay" type="Node"]
+script = ExtResource("1_script")
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="Root" type="Control" parent="UI"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Background" type="ColorRect" parent="UI/Root"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.03, 0.06, 1)
+
+[node name="Layout" type="VBoxContainer" parent="UI/Root"]
+unique_name_in_owner = true
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -290.0
+offset_top = -120.0
+offset_right = 290.0
+offset_bottom = 120.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="TitleLabel" type="Label" parent="UI/Root/Layout"]
+text = "あそびかた"
+horizontal_alignment = 1
+
+[node name="Steps" type="GridContainer" parent="UI/Root/Layout"]
+size_flags_horizontal = 4
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 8
+columns = 2
+
+[node name="DayHead" type="Label" parent="UI/Root/Layout/Steps"]
+theme_override_colors/font_color = Color(1, 0.8, 0.4, 1)
+text = "昼"
+
+[node name="DayText" type="Label" parent="UI/Root/Layout/Steps"]
+theme_override_font_sizes/font_size = 12
+text = "J で木や岩を掘って、素材を集める"
+
+[node name="SunsetHead" type="Label" parent="UI/Root/Layout/Steps"]
+theme_override_colors/font_color = Color(1, 0.8, 0.4, 1)
+text = "日没まで"
+
+[node name="SunsetText" type="Label" parent="UI/Root/Layout/Steps"]
+theme_override_font_sizes/font_size = 12
+text = "E で着火。足切り温度以上の火を起こす（届かないと終わり）"
+
+[node name="NightHead" type="Label" parent="UI/Root/Layout/Steps"]
+theme_override_colors/font_color = Color(1, 0.8, 0.4, 1)
+text = "夜"
+
+[node name="NightText" type="Label" parent="UI/Root/Layout/Steps"]
+theme_override_font_sizes/font_size = 12
+text = "結界の中で夜明けを待つ"
+
+[node name="MorningHead" type="Label" parent="UI/Root/Layout/Steps"]
+theme_override_colors/font_color = Color(1, 0.8, 0.4, 1)
+text = "朝"
+
+[node name="MorningText" type="Label" parent="UI/Root/Layout/Steps"]
+theme_override_font_sizes/font_size = 12
+text = "集めた素材で装備を作って、次の日へ"
+
+[node name="HintLabel" type="Label" parent="UI/Root/Layout"]
+theme_override_colors/font_color = Color(1, 0.9, 0.4, 1)
+text = "E  はじめる"
+horizontal_alignment = 1

@@ -1,9 +1,10 @@
 extends Node
 
-enum Phase { TITLE, DAY, FIRE, NIGHT, UPGRADE, GAME_OVER }
+enum Phase { TITLE, HOW_TO_PLAY, DAY, FIRE, NIGHT, UPGRADE, GAME_OVER }
 
 const PHASE_SCENES: Dictionary[Phase, PackedScene] = {
 	Phase.TITLE: preload("res://scenes/main/Title.tscn"),
+	Phase.HOW_TO_PLAY: preload("res://scenes/main/HowToPlay.tscn"),
 	Phase.DAY: preload("res://scenes/phases/DayPhase.tscn"),
 	Phase.FIRE: preload("res://scenes/phases/FirePhase.tscn"),
 	Phase.NIGHT: preload("res://scenes/phases/NightPhase.tscn"),
@@ -25,7 +26,8 @@ func start() -> void:
 func start_run() -> void:
 	GameState.reset()
 	GameState.apply_unlocks(MetaProgress.active_unlocks())
-	_enter(Phase.DAY)
+	# Every run, so each new player at a shared screen sees the day's flow once (0072).
+	_enter(Phase.HOW_TO_PLAY)
 
 
 func current_scene() -> GamePhase:
@@ -57,6 +59,8 @@ func _on_phase_finished(phase: Phase) -> void:
 	match phase:
 		Phase.TITLE:
 			start_run()
+		Phase.HOW_TO_PLAY:
+			_enter(Phase.DAY)
 		Phase.DAY:
 			_open_fire(false)
 		Phase.FIRE:

@@ -9,6 +9,7 @@ const RAIN_TINT := Color(0.7, 0.78, 1.0)
 @onready var _time_label: Label = %TimeLabel
 @onready var _detail_label: Label = %DetailLabel
 @onready var _task_label: Label = %TaskLabel
+@onready var _controls_label: Label = %ControlsLabel
 @onready var _hp_bar: ProgressBar = %HPBar
 @onready var _hp_label: Label = %HPLabel
 @onready var _inventory: HBoxContainer = %Inventory
@@ -49,6 +50,11 @@ func set_detail(text: String) -> void:
 
 func set_tasks(lines: PackedStringArray) -> void:
 	_task_label.text = "\n".join(lines)
+
+
+## The keys for this phase, listed under the options key (0071).
+func set_controls(lines: PackedStringArray) -> void:
+	_controls_label.text = "\n".join(lines)
 
 
 func options_open() -> bool:
